@@ -1,0 +1,8 @@
+#CMMDE generated Orca input file
+!DFTB3
+%pal 
+ nprocs 1 
+end
+     
+*xyzfile 0 1 cmmd.xyz
+

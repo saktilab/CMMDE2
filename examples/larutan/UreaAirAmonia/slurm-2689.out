@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/adit/MySoftware/CMMDE/lib/cmmde_solution.py", line 644, in <module>
+    make_solution(opt.terlarut,opt.c_terlarut,opt.pelarut,opt.c_pelarut,opt.NumPelarut,opt.frac_terlarut,opt.frac_pelarut,opt.cation,opt.temperature,opt.pressure,opt.packmol,opt.charge_type,opt.lapang,opt.generate_dftbinp,opt.production)
+AttributeError: 'Namespace' object has no attribute 'frac_terlarut'

@@ -1,0 +1,6 @@
+$constrain
+distance: 1,2,1.4
+$scan
+1: 4,1.4,100
+$opt
+  maxcycle = 500
