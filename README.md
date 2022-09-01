@@ -44,7 +44,7 @@ Tautan: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
 Informasi lebih lanjut: cmmde@mki.or.id
 
 ## Requirements
-Sebelum menginstall CMMDE, perhatikan bahwa anda harus terlebih dahulu menginstall `slurm` untuk mengatur pengiriman pekerjaan komputasi anda ke suatu sistem antrian. Salah satu metode yang paling mudah untuk menginstall `slurm` dapat ditemukan di [slurm](https://) 
+Sebelum menginstall CMMDE, perhatikan bahwa anda harus terlebih dahulu menginstall `slurm` untuk mengatur pengiriman pekerjaan komputasi anda ke suatu sistem antrian. Salah satu metode yang paling mudah untuk menginstall `slurm` dapat ditemukan di [slurm](https://drtailor.medium.com/how-to-setup-slurm-on-ubuntu-20-04-for-single-node-work-scheduling-6cc909574365) 
 
 ## Installation
 1. Cloning the repository:
