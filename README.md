@@ -30,7 +30,7 @@ Tautan: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
 Workshop on Text-Based CMMDE</br>
 Tautan:  [https://mki.ac/CMMDE-text]( https://mki.ac/CMMDE-text) 
 
-**Rabu, 1 Oktober 2022 (10:00 WIB):**</br>
+**Sabtu, 1 Oktober 2022 (10:00 WIB):**</br>
 Workshop on Web-Based CMMDE</br>
 Tautan: [https://mki.ac/CMMDE-web]( https://mki.ac/CMMDE-web)
 
