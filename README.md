@@ -20,26 +20,19 @@ CMMDE is a set of tools based on Python for running computational jobs, as well 
 - Core reviewers: Igun, Imam, Parsaoran
 - Committed users: Yusthinus, Veli, Mirella, Riyanto, Badra, Hilda, Rustaman, Edu
 
-Tahap kedua peluncuran CMMDE, didahului workshop: 
+CMMDE telah diluncurkan dan akan diikuti oleh serangkaian lokakarya:
 
+**Sabtu, 17 September 2022 (10:00 WIB):**</br>
+Penyiapan Server Komputasi</br>
+Tautan: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
 
-**Selasa, 16 Agustus 2022 (13:00 WIB):**</br>
+**Sabtu, 24 September 2022 (10:00 WIB):**</br>
 Workshop on Text-Based CMMDE</br>
 Tautan:  [https://mki.ac/CMMDE-text]( https://mki.ac/CMMDE-text) 
 
-**Rabu, 17 Agustus 2022 (13:00 WIB):**</br>
+**Rabu, 1 Oktober 2022 (10:00 WIB):**</br>
 Workshop on Web-Based CMMDE</br>
-Tautan: [https://mki.ac/CMMDE-web]( https://mki.ac/CMMDE-web)  
-
-**Rabu, 17 Agustus 2022 (16:00 WIB)**:</br>
-Launching CMMDE: Web-Based Version</br>
-Launching Consortium on Computational Science Development</br> 
-(Konsorsium Pengembangan Sains Komputasi)</br>
-Tautan: [https://mki.ac/ccsd-launch]( https://mki.ac/ccsd-launch)
-
-**Senin, 5 September 2022 (13:00 WIB):**</br>
-Penyiapan Server Komputasi</br>
-Tautan: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
+Tautan: [https://mki.ac/CMMDE-web]( https://mki.ac/CMMDE-web)
 
 Informasi lebih lanjut: cmmde@mki.or.id
 
