@@ -2,6 +2,7 @@ def azimuth(element):
     # Pemetaan bilangan kuantum azimut maksimum untuk masing-masing unsur    
     azimuth = {
     'Cl' : '3',
+    'Al' : '3',
     'H': '1',
     'Cu': '3',
     'O' : '2',

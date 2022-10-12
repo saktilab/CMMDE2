@@ -1,14 +1,18 @@
 # CMMDE function for xTB standalone program
 import os
-def xtb(job,geom,nproc,product,temperature,nrun,npoint,anopt,kpush,kpull,ppull,alp,distance,angle,dihedral,scanmode,maxiter,scan,solvent,charge,mult,method,fixedatoms,fixedelements):
+def xtb(job,geom,nproc,product,temperature,nrun,npoint,anopt,kpush,kpull,ppull,alp,distance,angle,dihedral,scanmode,maxiter,scan,solvent,charge,mult,method,fixedatoms,fixedelements,slurm):
 	with open('run.sh','w') as fout:
-		print("""#!/bin/bash
+		if slurm == "true":
+			print("""#!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --time=168:0:0
 export OMP_NUM_THREADS={}
-cd $PWD""".format(nproc),file=fout)
+cd $PWD""".format(nproc), file=fout)
+		else:
+			print("""#!/bin/bash
+export OMP_NUM_THREADS={}""".format(nproc),file=fout)
 		meth = ''
 		if 'GFN-FF' in method or 'gfnff' in method:
 			meth += '--gfnff'
@@ -108,9 +112,13 @@ $end""".format(nrun,npoint,anopt,kpush,kpull,ppull,alp),file=f)
 			print("""$opt
   maxcycle = {}""".format(maxiter),file=f)
 
-
-	os.system('sbatch run.sh')
+	if slurm == "true":
+		os.system('sbatch run.sh')
+	else:
+		os.system('chmod +x run.sh')
+		os.system('./run.sh')
 	
 
 	
 
+	
