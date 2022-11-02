@@ -357,7 +357,7 @@ if opt.job == 'checkopt' and opt.software == 'dock':
     checkopt(opt.nligands)
 
 if opt.software == 'dftb':
-    if '.xyz' in opt.input:
+    if '.xyz' in opt.input or '.gen' in opt.input:
         geom = opt.input
     elif 'POSCAR' in opt.input or '.poscar' in opt.input:
         poscar2gen(opt.input)
