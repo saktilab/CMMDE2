@@ -26,7 +26,7 @@ parser.add_argument('-nnpt','--nnpt',type=int, default=50000, help='Jumlah step 
 parser.add_argument('-nprod','--nprod',type=int, default=400000, help='Jumlah step pada saat production.')
 parser.add_argument('-dt','--dt',type=float, default=1, help='Step simulasi dinamika molekul yang dilakukan.')
 parser.add_argument('-comp','--compress',type=float, default=4.5e-6, help='Nilai kompresibilitas. Default=4.5e-6.')
-parser.add_argument('--packmol', type=str, default='/home/adit/opt/oldpackmol/packmol')
+parser.add_argument('--packmol', type=str, default='packmol')
 parser.add_argument('-l','--lapang',type=float, default=5, help='Ruang lapang untuk atom-atom bergerak di dalam kotak larutan (angstrom).')
 parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Apakah ingin mengkonversi ke dalam format koordinat xyz?')
 parser.add_argument('-prod','--production',type=str,default='None',help='Jenis production run yang ingin dilakukan. Pilihan: NPT (recommended), NVE, dan NVT.')
@@ -522,7 +522,7 @@ structure ../{}/{}_gaff.pdb
 
       with open ('tleap.in', 'w') as fout:
           print("""source leaprc.gaff
-loadamberparams /home/adit/miniconda3/dat/leap/parm/frcmod.ions1lm_iod""", file=fout)
+loadamberparams /Users/adit/opt/amber22/dat/leap/parm/frcmod.ionslm_iod_opc3""", file=fout)
           for i in terlarut:
             print("""loadoff ../{}/{}.lib
 loadamberparams ../{}/{}.frcmod""".format(i,(i[0]+i[1]+i[-1]).upper(),i,i),file=fout)
@@ -569,7 +569,7 @@ quit""",file=fout)
           print(nvt_mdp.format(nequil,half_box, half_box,temperature), file=f)
       with open('npt.mdp', 'w') as f:
         print(npt_mdp.format(nnpt,half_box, half_box,temperature,pressure,compress), file=f)
-
+      os.system("cp system.amb2gmx/system_GMX.* .")
       gmxscript.grompp(f="minim.mdp", c="system_box.pdb", o="mini.tpr", p="system_GMX.top", maxwarn=2)
       gmxscript.mdrun(deffnm="mini",ntmpi=1)
       gmxscript.select(f="mini.trr", s="mini.tpr", on="mini", select="System")

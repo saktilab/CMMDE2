@@ -1,0 +1,13 @@
+#CMMDE generated Orca input file
+!XTB2 Numfreq
+%pal 
+ nprocs 1 
+end
+     
+*xyzfile 0 1 cmmd.xyz
+
+%freq 
+ scalfreq 1 
+ Temp 298.15
+ Pressure 1.0
+end

@@ -1,0 +1,10 @@
+
+    source leaprc.gaff
+        AMK = loadmol2 amoniak_mod.mol2
+        loadamberparams amoniak.frcmod
+        check AMK
+        saveoff AMK AMK.lib
+        saveamberparm AMK AMK.parmtop AMK.inpcrd
+        savepdb AMK AMK_gaff.pdb
+        quit
+    

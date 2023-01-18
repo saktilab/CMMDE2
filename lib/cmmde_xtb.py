@@ -22,7 +22,7 @@ export OMP_NUM_THREADS={}""".format(nproc),file=fout)
 			meth += '--gfn1'
 		if 'XTB0' in method or 'xtb0' in method:
 			meth += '--gfn0'
-		if 'opt' in job:
+		if 'opt' in job and 'freq' not in job:
 			if solvent != 'none':
 				print("$XTB_COMMAND {} --opt -P {} --alpb {} --chrg {} --uhf {} {} > cmmd.out".format(geom,nproc,solvent,charge,mult-1,meth),file=fout)
 			else:
@@ -32,12 +32,12 @@ export OMP_NUM_THREADS={}""".format(nproc),file=fout)
 				print("$XTB_COMMAND {} --opt -P {} --alpb {} --chrg {} --uhf {} {} --input cmmd.in > cmmd.out".format(geom,nproc,solvent,charge,mult-1,meth),file=fout)
 			else:
 				print("$XTB_COMMAND {} --opt -P {} --chrg {} --uhf {} {} --input cmmd.in > cmmd.out".format(geom,nproc,charge,mult-1,meth),file=fout)
-		if 'freq' in job:
+		if 'freq' in job and 'opt' not in job:
 			if solvent != 'none':
 				print("$XTB_COMMAND {} --hess -P {} --input cmmd.in --alpb {} --chrg {} --uhf {} {} > cmmd.out".format(geom,nproc,solvent,charge,mult-1,meth), file=fout)
 			else:
 				print("$XTB_COMMAND {} --hess -P {} --input cmmd.in --chrg {} --uhf {} {} > cmmd.out".format(geom,nproc,charge,mult-1,meth), file=fout)
-		if 'opt' in job and 'freq' in job:
+		if 'opt,freq' in job or 'opt, freq' in job:
 			if solvent != 'none':
 				print("$XTB_COMMAND {} --ohess -P {} --input cmmd.in --alpb {} --chrg {} --uhf {} {} > cmmd.out".format(geom,nproc,solvent,charge, mult-1,meth),file=fout)
 			else:	

@@ -1,0 +1,10 @@
+
+    source leaprc.gaff
+        URA = loadmol2 urea_mod.mol2
+        loadamberparams urea.frcmod
+        check URA
+        saveoff URA URA.lib
+        saveamberparm URA URA.parmtop URA.inpcrd
+        savepdb URA URA_gaff.pdb
+        quit
+    
