@@ -1,2 +1,0 @@
-/var/lib/slurm-llnl/slurmd/job02639/slurm_script: line 7: cd: too many arguments
-mv: cannot stat 'traject': No such file or directory

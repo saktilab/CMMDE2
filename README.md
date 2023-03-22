@@ -15,10 +15,10 @@ This software is developed for decreasing the barrier in using popular open-sour
 ## About CMMDE
 CMMDE is a set of tools based on Python for running computational jobs, as well as analyzing, visualizing, and post-processing the results in free/libre and open source applications for computational molecular & material design. 
 
-- Core developers: Adit, Atthar, Hasan, MAM, Tommy
-- Contributors: Athiya MH, Arifin, Daniel
-- Core reviewers: Igun, Imam, Parsaoran
-- Committed users: Yusthinus, Veli, Mirella, Riyanto, Badra, Hilda, Rustaman, Edu
+- Core developers: Aditya Wibawa Sakti, Atthar Luqman Ivansyah, Hasan Al Rasyid, Muhamad Abdulkadir Martoprawiro, Aulia Sukma Hutama
+- Contributors: Athiya Mahmud Hanna, Arifin, Daniel Sethio
+- Core reviewers: Nova Pratiwi Indriyani, Rahmat Gunawan, Imam Siswanto, Parsaoran Siahaan
+- Committed users: Yusthinus Thobias Male, Veliyana Londong, Mirella Fonda, Riyanto, Badra, Hilda, Rustaman, Edu
 
 CMMDE telah diluncurkan dan akan diikuti oleh serangkaian lokakarya:
 
