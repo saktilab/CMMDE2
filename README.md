@@ -17,7 +17,7 @@ CMMDE is a set of tools based on Python for running computational jobs, as well 
 
 - Core developers: Aditya Wibawa Sakti, Atthar Luqman Ivansyah, Hasan Al Rasyid, Muhamad Abdulkadir Martoprawiro, Aulia Sukma Hutama
 - Contributors: Athiya Mahmud Hanna, Arifin, Daniel Sethio
-- Core reviewers: Nova Pratiwi Indriyani, Rahmat Gunawan, Imam Siswanto, Parsaoran Siahaan
+- Core reviewers: Rahmat Gunawan, Imam Siswanto, Parsaoran Siahaan, Nova Pratiwi Indriyani
 - Committed users: Yusthinus Thobias Male, Veliyana Londong, Mirella Fonda, Riyanto, Badra, Hilda, Rustaman, Edu
 
 CMMDE telah diluncurkan dan akan diikuti oleh serangkaian lokakarya:
