@@ -96,6 +96,9 @@ def dcdftb(job,method,geom,charge,mult,dispersion,para_path,temp,pressure,ensemb
         if "opt" in job:
             opt_type={'bfgs':'1','sd':'2','cg':'3','qm':'4','fire':'5'}
             print("OPT=(MAXITER=1000 OPTTYPE={})".format(opt_type[opttype]),file=f)
+        if "cell" in job:
+            opt_type={'bfgs':'1','sd':'2','cg':'3','qm':'4','fire':'5'}
+            print("OPT=(MAXITER=1000 OPTTYPE={} LATTICEOPT=TRUE)".format(opt_type[opttype]),file=f)
         if "freq" in job:
             print("FREQ=(THERMOTEMP={} THERMOPRES={} FREQTYPE={})".format(temp,pressure,freqtype),file=f)
         if ensembel == 'NVE':
@@ -116,7 +119,7 @@ def dcdftb(job,method,geom,charge,mult,dispersion,para_path,temp,pressure,ensemb
             print('MD=(NVT={} NVTTYPE={} BATHTEMP={} ERRORTEMP=100)'.format(nvt,thermo,temp),file=f)
             print('MD=(DELTAT={} NSTEP={} PRINT={})'.format(deltat*1e-15,step,mdprint),file=f)
             if softpot == 'true':
-                print('MD=(SOFT=TRUE SOFTSHAPETYPE={} SOFTRANGE={} SOFTCENTERTYPE={})'.format(softtype,softrange,softcenter))
+                print('MD=(SOFT=TRUE SOFTSHAPETYPE={} SOFTRANGE={} SOFTCENTERTYPE={})'.format(softtype,softrange,softcenter),file=f)
             if restart == 'true':
                 print('MD=(READVELOCITY=TRUE)',file=f)
         if job == "mtd":

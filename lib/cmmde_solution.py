@@ -26,7 +26,7 @@ parser.add_argument('-nnpt','--nnpt',type=int, default=50000, help='Jumlah step 
 parser.add_argument('-nprod','--nprod',type=int, default=400000, help='Jumlah step pada saat production.')
 parser.add_argument('-dt','--dt',type=float, default=1, help='Step simulasi dinamika molekul yang dilakukan.')
 parser.add_argument('-comp','--compress',type=float, default=4.5e-6, help='Nilai kompresibilitas. Default=4.5e-6.')
-parser.add_argument('--packmol', type=str, default='packmol')
+parser.add_argument('--packmol', type=str, default='/Users/adit/opt/packmol/packmol')
 parser.add_argument('-l','--lapang',type=float, default=5, help='Ruang lapang untuk atom-atom bergerak di dalam kotak larutan (angstrom).')
 parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Apakah ingin mengkonversi ke dalam format koordinat xyz?')
 parser.add_argument('-prod','--production',type=str,default='None',help='Jenis production run yang ingin dilakukan. Pilihan: NPT (recommended), NVE, dan NVT.')

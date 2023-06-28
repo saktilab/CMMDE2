@@ -125,7 +125,7 @@ def vasp2gen(geom):
         c.append(ccell)
         next(f)
         next(f)
-        next(f)
+        # next(f)
         if 'direct' in next(f):
             coord_type.append("F")
         else:
@@ -135,13 +135,19 @@ def vasp2gen(geom):
             x.append(arr[0])
             y.append(arr[1])
             z.append(arr[2])
-            sym.append(arr[-1])
+            sym.append(arr[3])
+            
     with open('in.gen','w') as f:
         elements = []
         print("{} {}".format(len(sym),coord_type[-1]),file=f)
-        for index,element in enumerate(sym):
-            if sym[index] != sym[index-1]:
+        if len(list(set(sym))) == 1:
+            for i in list(set(sym)):
+                elements.append(i) 
+        else: 
+            for index,element in enumerate(sym):
+                sym[index] != sym[index-1]
                 elements.append(element)
+        
         for i in elements:
             print(i, end=' ',file=f)
         print("",file=f)
@@ -149,12 +155,16 @@ def vasp2gen(geom):
         sindx = 0
         sym_indx = []
         for i,symbol in enumerate(sym):
-            if sym[i] != sym[i-1]:
-                sindx+=1
-                sym_indx.append(sindx)
+            if len(set(sym)) == 1:
+                 sindx=1
+                 sym_indx.append(sindx)
             else:
-                sindx+=0
-                sym_indx.append(sindx)
+                if sym[i] != sym[i-1]:
+                    sindx+=1
+                    sym_indx.append(sindx)
+                else:
+                    sindx+=0
+                    sym_indx.append(sindx)
         for sym_indx,i,j,k in zip(sym_indx,x,y,z):
             print(indx,sym_indx,i,j,k,file=f)
             indx+=1

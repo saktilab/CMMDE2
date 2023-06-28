@@ -70,7 +70,7 @@ parser.add_argument('-ctype','--charge_type',type=str, default='gas', help='Tipe
 parser.add_argument('-Nump','--NumPelarut', type=int, default=100, help='Jumlah molekul pelarut maksimum dalam sistem larutan. Default = 100.')
 parser.add_argument('-cat','--cation',type=str, default='none',help='Kation yang digunakan untuk menetralkan muatan sistem larutan.')
 parser.add_argument('-p', '--pressure', default=1.0, type=float, help='Tekanan dalam satuan bar')
-parser.add_argument('--packmol', type=str, default='packmol')
+parser.add_argument('--packmol', type=str, default='/Users/adit/opt/packmol/packmol')
 # Opsi untuk melakukan restart simulasi MD
 parser.add_argument('-traj','--traject',type=str, default='../NVT/traject',help='File trayektori dari simulasi sebelumnya')
 parser.add_argument('-vel','--velocity',type=str, default='../NVT/velocity',help='File kecepatan atom dari simulasi sebelumnya')
