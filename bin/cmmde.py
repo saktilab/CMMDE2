@@ -58,6 +58,7 @@ parser.add_argument('-ct', '--c_terlarut', type=str, help='Muatan bersih molekul
 parser.add_argument('-pt', '--persen_terlarut', type=str, default=50, help='Persen massa terlarut. Jika lebih dari satu terlarut, pisahkan dengan koma.')
 parser.add_argument('-pp', '--persen_pelarut', type=str, default=50, help='Persen massa pelarut. Default:50')
 parser.add_argument('-l', '--lapang', type=float, default=5, help='Panjang tambahan (Angstrom) pada rusuk kubus untuk menghindari bad contact. Default: 10.0.')
+parser.add_argument('-rc','--rcol',type=float,default=0, help='Additional Coulombic radius for PME calculation')
 parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Apakah ingin mengkonversi ke dalam format koordinat xyz?')
 parser.add_argument('-mp', '--pelarut', type=str, help='Nama file molekul pelarut dalam format .xyz (ditulis tanpa ekstensi).')
 parser.add_argument('-nequil','--nequil',type=int, default=50000, help='Jumlah step pada saat ekuilibrasi.')
@@ -180,7 +181,7 @@ parser.add_argument('-cpress','--cellpress',type=float,default=0.0,help='Tekanan
 parser.add_argument('-press_conv','--press_conv_thr',type=float,default=0.5,help='Kriteria konvergensi untuk tekanan sel. Default=0.5 kbar.')
 parser.add_argument('-nband','--nband',type=int,default=8,help='Jumlah tingkat energi yang ingin diplot dalam DOS.')
 parser.add_argument('-occ','--occ',type=str,default='tetrahedra',help='Metode smearing yang digunakan. Default: tetrahedra. Pilihan: smearing, tetrahedra_lin, tetrahedra_opt, fixed, from_input.')
-parser.add_argument("-slurm","--slurm",type=str,default="true",help="Apakah akan menggunakan slurm atau tidak. Default: true")
+parser.add_argument("-q","--queue",type=str,default="true",help="Apakah akan menggunakan sistem antrian atau tidak. Default: true")
 
 opt=parser.parse_args(sys.argv[1:])
 
@@ -188,7 +189,7 @@ opt=parser.parse_args(sys.argv[1:])
 if ('.xyz' or '.pdb' or 'POSCAR' or '.vasp' or '.poscar') in opt.input:
     geom = opt.input
 elif '.mol2' in opt.input:
-    if opt.slurm == "true":
+    if opt.queue == "true":
         with open('run_babel.sh','w') as fout:
             print("""#!/bin/bash
 #SBATCH --nodes=1
@@ -210,7 +211,7 @@ obabel {} -O geom.xyz""".format(opt.nproc,opt.input),file=fout)
     geom = 'geom.xyz'
 elif ('.mol2' not in opt.input and '.xyz' not in opt.input and '.pdb' not in opt.input and '.vasp' not in opt.input and '.poscar' not in opt.input and 'POSCAR' not in opt.input and '.gen' not in opt.input):
     os.system("echo '{}' > geom.smi".format(opt.input))
-    if opt.slurm == "true":
+    if opt.queue == "true":
         with open('run_babel.sh','w') as fout:
             print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -255,7 +256,7 @@ if opt.software == 'dock':
         addcharge(opt.input,opt.chargetype)
     if opt.job == 'sphgen':
         sphgen(opt.input)
-    if opt.slurm == 'true':
+    if opt.queue == 'true':
         with open('run_sphgen.sh','w') as fout:
             print("""#!/bin/bash
 #SBATCH --nodes=1
@@ -280,7 +281,7 @@ $DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.d
         showsphere()
     if opt.job == 'gridgen':
         gridgen(opt.input)
-        if opt.slurm == "true":
+        if opt.queue == "true":
             with open('run_grid.sh','w') as fout:
                 print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -302,7 +303,7 @@ $DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.d
     
     if opt.job == 'rigiddock':
         rigiddock(opt.ligand,opt.calcrmsd)
-        if opt.slurm == "true":
+        if opt.queue == "true":
             with open('run_rigiddock.sh','w') as fout:
                 print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -323,7 +324,7 @@ $DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.d
             os.system("./run_rigiddock.sh")
     if opt.job == 'flexdock':
         flexdock(opt.ligand,opt.calcrmsd)
-        if opt.slurm == "true":
+        if opt.queue == "true":
             with open('run_flexdock.sh','w') as fout:
                 print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -367,7 +368,7 @@ if opt.software == 'dftb':
         geom = 'in.gen'
 
     dftb(geom,opt.job,opt.activeatoms,opt.method,opt.parapath,opt.dispersion,opt.kpts,opt.hcorr)
-    if opt.slurm == "true":
+    if opt.queue == "true":
         with open('run.sh','w') as fout:
             print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -395,7 +396,7 @@ if opt.software == 'qe':
 
 # RUNNING SCRIPT
 if opt.software == 'orca':
-    if opt.slurm=="true":
+    if opt.queue=="true":
         with open('run.sh','w') as fout:
             print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -416,7 +417,7 @@ if opt.software == 'orca':
         os.system("chmod +x run.sh")
         os.system('./run.sh')
 if opt.software == 'nwchem':
-    if opt.slurm=="true":
+    if opt.queue=="true":
         with open('run.sh','w') as fout:
             print("""#!/bin/bash
     #SBATCH --nodes=1
@@ -449,7 +450,7 @@ mpirun -np {} $QE_COMMAND < cmmd.in > cmmd.out""".format(opt.nproc,opt.nproc),fi
     os.system('sbatch run.sh')
 
 if opt.software == 'dcdftb':
-    if opt.slurm == 'true':
+    if opt.queue == 'true':
         os.system("cp cmmd.in dftb.inp")
         with open('run.sh','w') as fout:
             print("""#!/bin/bash
@@ -477,23 +478,23 @@ fi""",file=fout)
         os.system('./run.sh')
 
 if opt.software == 'gromacs':
-	if opt.slurm == 'true':
+	if opt.queue == 'true':
 		with open('run.sh','w') as fout:
 			print("""#!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1
 #SBATCH --time=168:0:0
-export OMP_NUM_THREADS={}
+export OMP_NUM_THREADS=1
 cd $PWD
-$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {}""".format(opt.nproc, opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress),file=fout)
+$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {}""".format(opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol),file=fout)
 		os.system('sbatch run.sh')
 	else:
 		with open('run.sh','w') as fout:
 			print("""#!/bin/bash
-export OMP_NUM_THREADS={}
+export OMP_NUM_THREADS=1
 cd $PWD
-$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {}""".format(opt.nproc, opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress),file=fout)
+$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {}""".format(opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol),file=fout)
 		os.system('chmod +x run.sh')
 		os.system('./run.sh')		
 
@@ -505,4 +506,4 @@ if opt.job == 'ligprep' and opt.software == 'gmx':
 
 # Program XTB Standalone
 if opt.software == 'xtb':
-    xtb(opt.job,geom,opt.nproc,opt.produk,opt.temp,opt.nrun,opt.npoint,opt.anopt,opt.kpush,opt.kpull,opt.ppull,opt.alp,opt.distance,opt.angle,opt.dihedral,opt.scanmode,opt.iter,opt.scan,opt.solvent,opt.charge,opt.mult,opt.method,opt.fixedatoms,opt.fixedelements,opt.slurm)
+    xtb(opt.job,geom,opt.nproc,opt.produk,opt.temp,opt.nrun,opt.npoint,opt.anopt,opt.kpush,opt.kpull,opt.ppull,opt.alp,opt.distance,opt.angle,opt.dihedral,opt.scanmode,opt.iter,opt.scan,opt.solvent,opt.charge,opt.mult,opt.method,opt.fixedatoms,opt.fixedelements,opt.queue)

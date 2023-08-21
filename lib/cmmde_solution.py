@@ -30,6 +30,8 @@ parser.add_argument('--packmol', type=str, default='/Users/adit/opt/packmol/pack
 parser.add_argument('-l','--lapang',type=float, default=5, help='Ruang lapang untuk atom-atom bergerak di dalam kotak larutan (angstrom).')
 parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Apakah ingin mengkonversi ke dalam format koordinat xyz?')
 parser.add_argument('-prod','--production',type=str,default='None',help='Jenis production run yang ingin dilakukan. Pilihan: NPT (recommended), NVE, dan NVT.')
+parser.add_argument('-np','--nproc',type=int,default=1, help='Jumlah CPU yang digunakan')
+parser.add_argument('-rc','--rcol',type=float,default=0, help='Additional Coulombic radius for PME calculation')
 
 opt=parser.parse_args(sys.argv[1:])
 
@@ -52,7 +54,7 @@ pbc             = xyz       ; Periodic Boundary Conditions in all 3 dimensions
 ;define = -DFLEXIBLE
 """
 nve_mdp = """
-define                  = -DFLEXIBLE
+;define                  = -DFLEXIBLE
 integrator              = md        
 nsteps                  = {}    ; 1 * 500000 = 50 ps
 dt                      = 0.001     ; 0.5 fs
@@ -89,7 +91,7 @@ gen_vel                 = yes       ; Velocity generation is off
 
 # Input file simulasi menggunakan ensembel kanonik (NVT) dalam GROMACS
 nvt_mdp="""
-define                  = -DFLEXIBLE
+;define                  = -DFLEXIBLE
 integrator              = md        ; leap-frog integrator
 nsteps                  = {}    
 dt                      = 0.001     ; 1 fs
@@ -342,7 +344,7 @@ def chargeparm(mol2file,dftbdat):
             print("     {} {}         {}     {}    {} {}         {} {}      {}".format(serial, symbol, x, y, z, type, resid, resname, charge), file=f)
         for line in footer:
             print(line, file=f)
-def make_solution(terlarut,c_terlarut,pelarut,c_pelarut,N_pelarut,persen_terlarut,persen_pelarut,cation, temperature,pressure,packmol,charge_type,lapang,generate_dftbinp,prod):
+def make_solution(terlarut,c_terlarut,pelarut,c_pelarut,N_pelarut,persen_terlarut,persen_pelarut,cation, temperature,pressure,packmol,charge_type,lapang,generate_dftbinp,prod,nproc):
 
   if temperature:
     print (f'Suhu: {temperature:12.4f} K')
@@ -560,31 +562,32 @@ quit""",file=fout)
       nnpt = opt.nnpt
       nprod = opt.nprod
       compress = opt.compress
-
+      rcoulomb = half_box+opt.rcol
+      rvdw = half_box
       with open('minim.mdp', 'w') as f:
-          print(minim_mdp.format(half_box, half_box), file=f)
+          print(minim_mdp.format(rcoulomb, rvdw), file=f)
       with open('nve.mdp', 'w') as f:
-          print(nve_mdp.format(nequil,half_box,half_box), file=f)
+          print(nve_mdp.format(nequil,rcoulomb,rvdw), file=f)
       with open('nvt.mdp', 'w') as f:
-          print(nvt_mdp.format(nequil,half_box, half_box,temperature), file=f)
+          print(nvt_mdp.format(nequil,rcoulomb, rvdw,temperature), file=f)
       with open('npt.mdp', 'w') as f:
-        print(npt_mdp.format(nnpt,half_box, half_box,temperature,pressure,compress), file=f)
+        print(npt_mdp.format(nnpt,rcoulomb, rvdw,temperature,pressure,compress), file=f)
       os.system("cp system.amb2gmx/system_GMX.* .")
       gmxscript.grompp(f="minim.mdp", c="system_box.pdb", o="mini.tpr", p="system_GMX.top", maxwarn=2)
-      gmxscript.mdrun(deffnm="mini",ntmpi=1)
+      gmxscript.mdrun(deffnm="mini",ntmpi='{}'.format(opt.nproc))
       gmxscript.select(f="mini.trr", s="mini.tpr", on="mini", select="System")
       gmxscript.grompp(f="nve.mdp", c="mini.gro", p="system_GMX.top", o="nve.tpr",maxwarn=2)
-      gmxscript.mdrun(deffnm="nve", v=True, ntmpi=1)
+      gmxscript.mdrun(deffnm="nve", v=True, ntmpi='{}'.format(opt.nproc))
       gmxscript.grompp(f="nvt.mdp", c="nve.gro", p="system_GMX.top", o="nvt.tpr",maxwarn=2)
-      gmxscript.mdrun(deffnm="nvt", v=True, ntmpi=1)
+      gmxscript.mdrun(deffnm="nvt", v=True, ntmpi='{}'.format(opt.nproc))
       gmxscript.grompp(f="npt.mdp", c="nvt.gro", p="system_GMX.top", t="nvt.cpt",o="npt.tpr",maxwarn=2)
-      gmxscript.mdrun(deffnm="npt", v=True, ntmpi=1)
+      gmxscript.mdrun(deffnm="npt", v=True, ntmpi='{}'.format(opt.nproc))
 
       if prod == 'npt':
         with open('nptp.mdp', 'w') as f:
-          print(nptp_mdp.format(nprod,opt.dt/2000,half_box,half_box,temperature,compress,pressure), file=f)
+          print(nptp_mdp.format(nprod,opt.dt/2000,rcoulomb,rvdw,temperature,compress,pressure), file=f)
         gmxscript.grompp(f="nptp.mdp", c="npt.gro", p="system_GMX.top", o="nptp.tpr",maxwarn=2)
-        gmxscript.mdrun(deffnm="nptp", v=True, ntmpi=1)
+        gmxscript.mdrun(deffnm="nptp", v=True, ntmpi='{}'.format(opt.nproc))
         gmxscript.trjconv(f="nptp.trr", s="nptp.tpr", n="mini.ndx", o="finalsystem.pdb")
         print("Melakukan perhitungan MSD untuk pelarut")
         os.system("""gmx select -f nptp.gro -s nptp.tpr -on SLV.ndx -select "(resname SLV)" """)
@@ -596,9 +599,9 @@ quit""",file=fout)
 
       if prod == 'nvt':
         with open('nvtp.mdp', 'w') as f:
-          print(nvtp_mdp.format(nprod,opt.dt/2000,half_box,half_box,temperature), file=f)
+          print(nvtp_mdp.format(nprod,opt.dt/2000,rcoulomb,rvdw,temperature), file=f)
         gmxscript.grompp(f="nvtp.mdp", c="npt.gro", p="system_GMX.top", o="nvtp.tpr",maxwarn=2)
-        gmxscript.mdrun(deffnm="nvtp", v=True, ntmpi=1)
+        gmxscript.mdrun(deffnm="nvtp", v=True, ntmpi='{}'.format(opt.nproc))
         gmxscript.trjconv(f="nvtp.trr", s="nvtp.tpr", n="mini.ndx", o="finalsystem.pdb")
         print("Melakukan perhitungan MSD untuk pelarut")
         os.system("""gmx select -f nvtp.gro -s nvtp.tpr -on SLV.ndx -select "(resname SLV)" """)
@@ -609,9 +612,9 @@ quit""",file=fout)
           os.system("gmx msd -f nvtp.trr -s nvtp.tpr -n {}.ndx -o msd_{}.xvg".format((i[0]+i[1]+i[-1]).upper(),(i[0]+i[1]+i[-1]).upper()))
       if prod == 'nve':
         with open('nvep.mdp', 'w') as f:
-          print(nvep_mdp.format(nprod,opt.dt/2000,half_box,half_box), file=f)
+          print(nvep_mdp.format(nprod,opt.dt/2000,rcoulomb,rvdw), file=f)
         gmxscript.grompp(f="nvep.mdp", c="npt.gro", p="system_GMX.top", o="nvep.tpr",maxwarn=2)
-        gmxscript.mdrun(deffnm="nvep", v=True, ntmpi=1)
+        gmxscript.mdrun(deffnm="nvep", v=True, ntmpi='{}'.format(opt.nproc))
         gmxscript.trjconv(f="nvep.trr", s="nvep.tpr", n="mini.ndx", o="finalsystem.pdb")
         print("Melakukan perhitungan MSD untuk pelarut")
         os.system("""gmx select -f nvep.gro -s nvep.tpr -on SLV.ndx -select "(resname SLV)" """)
@@ -648,4 +651,4 @@ quit""",file=fout)
   shutil.rmtree('SistemLarutan', ignore_errors=True)
   cmmde_solution()
 # Eksekusi simulasi
-make_solution(opt.terlarut,opt.c_terlarut,opt.pelarut,opt.c_pelarut,opt.NumPelarut,opt.persen_terlarut,opt.persen_pelarut,opt.cation,opt.temperature,opt.pressure,opt.packmol,opt.charge_type,opt.lapang,opt.generate_dftbinp,opt.production)
+make_solution(opt.terlarut,opt.c_terlarut,opt.pelarut,opt.c_pelarut,opt.NumPelarut,opt.persen_terlarut,opt.persen_pelarut,opt.cation,opt.temperature,opt.pressure,opt.packmol,opt.charge_type,opt.lapang,opt.generate_dftbinp,opt.production,opt.nproc)
