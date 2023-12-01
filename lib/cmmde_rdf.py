@@ -15,8 +15,9 @@ def rdf(traject,latt,pair,endrange,resolution):
                 cell.append(list(map(float, line.split()[1:4])))
 
     box = lattice.Lattice(cell)
-    (lx, ly, lz), (a, b, c) = box.lengths_and_angles
-
+    # (lx, ly, lz), (a, b, c) = box.lengths_and_angles
+    lx, ly, lz = box.lengths
+    a, b, c = box.angles
     u = MDAnalysis.Universe(traject, format='XYZ')
     u.dimensions = np.array([lx, ly, lz, a, b, c], dtype=np.float32)
 
