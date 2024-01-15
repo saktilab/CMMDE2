@@ -23,7 +23,8 @@ def azimuth(element):
     'Ni' : '3',
     'Co' : '3',
     'Ti' : '3',
-    'C' : '2'
+    'C' : '2',
+    'Si': '3'
     }
     return azimuth[element]
 
