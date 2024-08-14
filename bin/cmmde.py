@@ -120,7 +120,7 @@ parser.add_argument('-draco_c','--draco_charges',type=str,default='eeq',help='Pi
 # Input for the solvator module in Orca6
 parser.add_argument('-solvator','--solvator',type=bool,default=False, help='Apakah ingin menggunakan pelarut explisit? Default: False.')
 parser.add_argument('-nsolv','--nsolv',type=int,default=5, help='Jumlah pelarut yang digunakan dalam model pelarut eksplisit. Default: 5.')
-parser.add_argument('-solventfile','--solventfile',type=str,help='File pelarut yang digunakan jika digunakan pelarut yang tidak ada dalam model ALPB.')
+parser.add_argument('-solventfile','--solventfile',type=str,default='none',help='File pelarut yang digunakan jika digunakan pelarut yang tidak ada dalam model ALPB.')
 parser.add_argument('-solvprint','--solvprint',type=str,default='NORMAL',help='Seberapa detail output perhitungan solvator. Default: NORMAL, pilihan: LOW, HIGH.')
 parser.add_argument('-randomsolv','--randomsolv',type=str, default='True', help='Apakah pelarut diletakkan secara sangat acak? Default: False.')
 parser.add_argument('-fixsolute','--fixsolute',type=str, default='True',help='Apakah posisi terlarut tidak berubah selama proses solvasi. Default: True.')

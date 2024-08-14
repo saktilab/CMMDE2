@@ -130,7 +130,8 @@ end
             print('%SOLVATOR',file=f)
             print('  NSOLV {}'.format(nsolv),file=f)
             print('  CLUSTERMODE STOCHASTIC',file=f)
-            print("""  SOLVENTFILE "{}" """.format(solventfile),file=f)
+            if solventfile != 'none':
+                print("""  SOLVENTFILE "{}" """.format(solventfile),file=f)
             print('  PRINTLEVEL {}'.format(solvprint),file=f)
             print('  RANDOMSOLV {}'.format(randomsolv),file=f)
             print('  FIXSOLUTE {}'.format(fixsolute),file=f)
