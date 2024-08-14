@@ -126,7 +126,7 @@ parser.add_argument('-randomsolv','--randomsolv',type=str, default='True', help=
 parser.add_argument('-fixsolute','--fixsolute',type=str, default='True',help='Apakah posisi terlarut tidak berubah selama proses solvasi. Default: True.')
 parser.add_argument('-use_eeq','--use_eeq',type=str, default='True', help='Apakah akan digunakan model muatan EEQ dalam model Stochastic? Default: True.')
 parser.add_argument('-droplet','--droplet',type=str,default='False',help='Apakah ingin dibuat model droplet? Default: False.')
-parser.add_argument('-r_droplet','--droplet_radius',type=float,default=10.0, help='Radius droplet dalam Angstrom. Default: 10.0.')
+parser.add_argument('-r_droplet','--droplet_radius',type=float,default=8.0, help='Radius droplet dalam Angstrom. Default: 10.0.')
 # DOCKER module in Orca 6
 parser.add_argument('-guest','--guest',type=str, default='none',help='File untuk docking menggunakan Orca.')
 parser.add_argument('-docklevel','--docklevel',type=str,default='NORMAL', help='Tingkat akurasi docking. Default: NORMAL. Pilihan: SCREENING, COMPLETE.')
