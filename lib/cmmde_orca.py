@@ -1,4 +1,4 @@
-def orca(job,method,nproc,geom,charge,mult,scalfreq,temperature,pressure,nroots,tda,solvent,constraints,qmatoms,totalcharge,totalmult,qm2method,qm2basis,activeatoms,hessfile,disp,aim,product,ts,irciter, printlevel, inithess,grid, finalgrid,maxiter,solvtype,cpcmsurface,draco,draco_charges,solvator,nsolv,solventfile,solvprint,randomsolv,fixsolute,use_eeq,droplet,droplet_radius,guest,docklevel,nrepeatguest,cumulativeguest,fixhost,evpes,nopt,no_opt,goat_iter,goat_opt_iter,skip_initopt,randomseed,readensemble,autowall,mintemplist,nworkers,maxitermult,keepworker,worker_randstart,uphill_atoms,gfn_uphill,align,en_diff,max_en,max_entropy,conf_temp,min_delta_S,conf_degen,free_heteroatoms,free_nonh_atoms,free_fragments,freeze_bonds,freeze_angles,freeze_cistrans,freeze_amides,maxcoordnum,max_topo_diff):
+def orca(job,method,nproc,geom,charge,mult,scalfreq,temperature,pressure,nroots,tda,solvent,constraints,qmatoms,totalcharge,totalmult,qm2method,qm2basis,activeatoms,hessfile,disp,aim,product,ts,irciter, printlevel, inithess,grid, finalgrid,maxiter,solvtype,cpcmsurface,draco,draco_charges,solvator,nsolv,solventfile,solvprint,randomsolv,fixsolute,use_eeq,droplet,droplet_radius,guest,guestcharge,docklevel,nrepeatguest,cumulativeguest,fixhost,evpes,nopt,no_opt,goat_iter,goat_opt_iter,skip_initopt,randomseed,readensemble,autowall,mintemplist,nworkers,maxitermult,keepworker,worker_randstart,uphill_atoms,gfn_uphill,align,en_diff,max_en,max_entropy,conf_temp,min_delta_S,conf_degen,free_heteroatoms,free_nonh_atoms,free_fragments,freeze_bonds,freeze_angles,freeze_cistrans,freeze_amides,maxcoordnum,max_topo_diff):
     if 'opt' in job or 'Opt' in job or 'OPT' in job and not 'ts' in job: 
         method += ' opt'
     if 'freq' in job and ('XTB2' in method or 'XTB' in method):
@@ -19,11 +19,11 @@ def orca(job,method,nproc,geom,charge,mult,scalfreq,temperature,pressure,nroots,
         method += ' {}'.format(disp)
     if aim == 'true' or aim == 'True' or aim == 'TRUE':
         method += ' AIM'
-    if solvent != 'none' and ('XTB2' in method or 'XTB' in method or 'XTBFF' in method):
+    if solvent != 'none' and ('XTB2' in method or 'XTB' in method or 'XTBFF' in method or 'GFNFF' in method or 'GFN0XTB' in method or 'GFN1XTB' in method or 'GFN2XTB' in method):
         method += ' ALPB({})'.format(solvent)
         if solvtype == 'GBSA':
             method += ' GBSA({})'.format(solvent)
-    if solvent != 'none' and ('XTB2' not in method and 'XTB' not in method and 'XTBFF' not in method):
+    if solvent != 'none' and ('XTB2' not in method and 'XTB' not in method and 'XTBFF' not in method and 'GFNFF' not in method and 'GFN0XTB' not in method and 'GFN1XTB' not in method and 'GFN2XTB' not in method):
         if draco == True:
             method += ' DRACO'
         if solvtype == 'CPCM' or solvtype == 'cpcm':
@@ -143,6 +143,7 @@ end
         if 'docker' in job:
             print('%DOCKER',file=f)
             print("""  GUEST "{}" """.format(guest),file=f)
+            print('  GuestCharge {}'.format(guestcharge))
             print('  DOCKLEVEL {}'.format(docklevel),file=f)
             print('  NREPEATGUEST {}'.format(nrepeatguest),file=f)
             print('  CUMULATIVE {}'.format(cumulativeguest),file=f)
