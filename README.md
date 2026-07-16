@@ -1,10 +1,10 @@
 # Computational Molecular and Material Design Environment (CMMDE)
 
 ## Background
-This software is developed for decreasing the barrier in using popular open-source computational chemistry software. Currently, CMMDE can use the following software:
+CMMDE lowers the barrier to running common open-source computational chemistry and materials-science software. It can prepare, run, and post-process calculations for:
 
 1. [Orca](https://orcaforum.kofo.mpg.de/app.php/portal)
-2. [DFTB+](https://dftbplus.org/) 
+2. [DFTB+](https://dftbplus.org/)
 3. [GROMACS](https://manual.gromacs.org/current/download.html)
 4. [DOCK6](https://dock.compbio.ucsf.edu/DOCK_6/index.htm)
 5. [DCDFTBMD](http://www.chem.waseda.ac.jp/dcdftbmd/?lang=en)
@@ -13,61 +13,99 @@ This software is developed for decreasing the barrier in using popular open-sour
 8. [Open Babel](http://openbabel.org/wiki/Main_Page)
 
 ## About CMMDE
-CMMDE is a set of tools based on Python for running computational jobs, as well as analyzing, visualizing, and post-processing the results in free/libre and open source applications for computational molecular & material design. 
+CMMDE is a Python-based toolkit for running computational jobs and for analyzing, visualizing, and post-processing molecular and materials-design results using free, libre, and open-source applications.
 
 - Core developers: Aditya Wibawa Sakti, Atthar Luqman Ivansyah, Hasan Al Rasyid, Muhamad Abdulkadir Martoprawiro, Aulia Sukma Hutama
 - Contributors: Athiya Mahmud Hanna, Arifin, Daniel Sethio
 - Core reviewers: Rahmat Gunawan, Imam Siswanto, Parsaoran Siahaan, Nova Pratiwi Indriyani
 - Committed users: Yusthinus Thobias Male, Veliyana Londong, Mirella Fonda, Riyanto, Badra Sanditya Rattyananda, Suci Zulaikha Hildayani, Rustaman, Eduardus
 
-CMMDE telah diluncurkan dan akan diikuti oleh serangkaian lokakarya:
+The original CMMDE launch was followed by these workshops:
 
-**Sabtu, 17 September 2022 (10:00 WIB):**</br>
-Penyiapan Server Komputasi</br>
-Tautan: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
+**Saturday, 17 September 2022, 10:00 WIB:**</br>
+Computing Server Setup</br>
+Link: [https://mki.ac/CMMD-server](https://mki.ac/CMMD-server)
 
-**Sabtu, 24 September 2022 (10:00 WIB):**</br>
+**Saturday, 24 September 2022, 10:00 WIB:**</br>
 Workshop on Text-Based CMMDE</br>
-Tautan:  [https://mki.ac/CMMDE-text]( https://mki.ac/CMMDE-text) 
+Link: [https://mki.ac/CMMDE-text](https://mki.ac/CMMDE-text)
 
-**Sabtu, 1 Oktober 2022 (10:00 WIB):**</br>
+**Saturday, 1 October 2022, 10:00 WIB:**</br>
 Workshop on Web-Based CMMDE</br>
-Tautan: [https://mki.ac/CMMDE-web]( https://mki.ac/CMMDE-web)
+Link: [https://mki.ac/CMMDE-web](https://mki.ac/CMMDE-web)
 
-Informasi lebih lanjut: cmmde@mki.or.id
+More information: cmmde@mki.or.id
 
 ## Requirements
-Sebelum menginstall CMMDE, perhatikan bahwa anda harus terlebih dahulu menginstall `slurm` untuk mengatur pengiriman pekerjaan komputasi anda ke suatu sistem antrian. Salah satu metode yang paling mudah untuk menginstall `slurm` dapat ditemukan di [sini](https://drtailor.medium.com/how-to-setup-slurm-on-ubuntu-20-04-for-single-node-work-scheduling-6cc909574365). 
+Before installing CMMDE, install `slurm` if you plan to submit computational jobs through a queue system. One straightforward single-node Slurm setup guide is available [here](https://drtailor.medium.com/how-to-setup-slurm-on-ubuntu-20-04-for-single-node-work-scheduling-6cc909574365).
+
+CMMDE also expects the external engines you plan to use, such as Orca, DFTB+, GROMACS, DOCK6, DCDFTBMD, Quantum Espresso, xTB, and Open Babel, to be installed and available through the environment variables used by the scripts.
 
 ## Installation
-1. Cloning the repository:
+1. Clone the repository:
 ```bash
 git clone https://git.mki.or.id/coredev/cmmde
 ```
-2. Change directory to CMMDE:
+
+2. Change into the CMMDE directory:
 ```bash
 cd cmmde
 ```
-3. Install CMMDE dengan mengetik:
+
+3. Install CMMDE:
 ```bash
 ./install.sh
 ```
-Jika ditemukan _error_:
+
+If this error appears:
 ```bash
 FileNotFoundError: [Errno 2] No such file or directory: '/usr/bin/pip3.9'
 ```
-Lakukan: 
+
+Create the expected `pip3.9` link:
 ```bash
 ln -s /usr/bin/pip /usr/bin/pip3.9
 ```
-4. Jika ingin menjalankan program cmmde-gui:
+
+4. To run the CMMDE GUI:
 ```bash
 cd cmmde_gui
 panel serve gui.py --autoreload
 ```
 
-## Catatan
-Jika hanya ingin menginstall CMMDE versi _text-based_, cukup lakukan langkah 1-3. Langkah 4 hanya dilakukan jika ingin menjalankan CMMDE versi _graphical user interface_. Namun versi ini perlu menginstall `panel-chemistry versi 0.0.11`.
+## Notes
+For the text-based CMMDE tools, steps 1-3 are enough. Step 4 is only needed for the graphical user interface. The GUI requires `panel-chemistry` version `0.0.11`:
+
 ```bash
- pip install -Iv panel-chemistry==0.0.11
+pip install -Iv panel-chemistry==0.0.11
 ```
+
+## Command-Line Usage
+The main command is `cmmde.py`. It accepts molecular or materials input, prepares the selected calculation, writes the relevant input files, and runs the external engine either directly or through Slurm.
+
+Common examples:
+
+```bash
+cmmde.py -i geom.xyz -s orca -j opt -m XTB2 -np 4
+cmmde.py -i "O" -s xtb -j opt -m GFN2-xTB -q false
+cmmde.py -i POSCAR -s qe -j opt -kpts 2x2x2
+```
+
+Use `cmmdepre.py` for preparation tasks such as SMILES conversion, supercells, slabs, adsorbate placement, and cluster generation:
+
+```bash
+cmmdepre.py -j smi2xyz -i "CCO"
+cmmdepre.py -j surface -i bulk.vasp -hkl 111 -s 2x2 -n 4
+cmmdepre.py -j cluster -e Au -t icosahedron -n 3 -lc 4.08
+```
+
+## Generated Files
+Typical CMMDE runs create files such as:
+
+- `cmmd.in`: input file for the selected computational engine.
+- `cmmd.out`: calculation output.
+- `run.sh`: generated run script.
+- `geom.xyz`: generated or converted geometry file.
+- `cmmd_property.txt`: extracted property summary, when supported.
+
+Generated calculation outputs and example results are intentionally kept separate from source code changes.

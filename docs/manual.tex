@@ -1,0 +1,1226 @@
+\documentclass[11pt,oneside]{article}
+
+\usepackage[a4paper,margin=1in,headheight=24pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{tocloft}
+\usepackage{needspace}
+
+\definecolor{cmmdeNavy}{HTML}{16324F}
+\definecolor{cmmdeBlue}{HTML}{1F6FEB}
+\definecolor{cmmdeCyan}{HTML}{0E7490}
+\definecolor{cmmdeGreen}{HTML}{2E7D32}
+\definecolor{cmmdeAmber}{HTML}{B45309}
+\definecolor{cmmdeRed}{HTML}{B91C1C}
+\definecolor{cmmdeInk}{HTML}{1F2937}
+\definecolor{cmmdeMuted}{HTML}{64748B}
+\definecolor{cmmdePaper}{HTML}{F8FAFC}
+\definecolor{cmmdeCodeBg}{HTML}{F1F5F9}
+\definecolor{cmmdeRule}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cmmdeBlue,
+  urlcolor=cmmdeCyan,
+  citecolor=cmmdeGreen,
+  pdfauthor={Aditya Wibawa Sakti},
+  pdftitle={CMMDE Manual}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\textcolor{cmmdeMuted}{CMMDE Manual}}
+\rhead{\sffamily\small\textcolor{cmmdeMuted}{Aditya Wibawa Sakti}}
+\cfoot{\sffamily\small\textcolor{cmmdeMuted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cmmdeRule}\leaders\hrule height \headrulewidth\hfill}}
+
+\titleformat{\section}
+  {\Needspace{6\baselineskip}\sffamily\Large\bfseries\color{cmmdeNavy}}
+  {\thesection}{0.8em}{}
+  [\vspace{0.15em}{\color{cmmdeBlue}\titlerule[1.1pt]}]
+\titleformat{\subsection}
+  {\Needspace{4\baselineskip}\sffamily\large\bfseries\color{cmmdeCyan}}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\Needspace{3\baselineskip}\sffamily\normalsize\bfseries\color{cmmdeAmber}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.0em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.35em}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.18em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.18em,topsep=0.35em}
+\renewcommand{\labelitemi}{\textcolor{cmmdeBlue}{\small\textbullet}}
+\renewcommand{\labelitemii}{\textcolor{cmmdeCyan}{\small\textbullet}}
+
+\lstdefinestyle{cmmdecode}{
+  backgroundcolor=\color{cmmdeCodeBg},
+  basicstyle=\ttfamily\small\color{cmmdeInk},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.35pt,
+  rulecolor=\color{cmmdeRule},
+  xleftmargin=0.35em,
+  xrightmargin=0.35em,
+  aboveskip=0.75em,
+  belowskip=0.75em,
+  showstringspaces=false,
+  keywordstyle=\color{cmmdeBlue}\bfseries,
+  commentstyle=\color{cmmdeMuted},
+  stringstyle=\color{cmmdeGreen}
+}
+\lstset{style=cmmdecode}
+
+\newtcolorbox{manualnote}{
+  enhanced,
+  colback=cmmdePaper,
+  colframe=cmmdeBlue,
+  boxrule=0.8pt,
+  arc=2mm,
+  left=8pt,
+  right=8pt,
+  top=7pt,
+  bottom=7pt
+}
+
+\newcommand{\manualsubtitle}{Computational Molecular and Material Design Environment}
+\newcommand{\manualtagline}{Workflow reference for preparation, calculation, and post-processing}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.58em}
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\cftsecfont}{\sffamily\color{cmmdeNavy}}
+\renewcommand{\cftsubsecfont}{\sffamily\color{cmmdeInk}}
+\renewcommand{\cftsecpagefont}{\sffamily\color{cmmdeNavy}}
+\renewcommand{\cftsubsecpagefont}{\sffamily\color{cmmdeInk}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\providecommand{\pandocbounded}[1]{#1}
+
+\begin{document}
+
+\begin{titlepage}
+\pagecolor{cmmdeNavy}
+\color{white}
+\centering
+\vspace*{1.8cm}
+{\sffamily\bfseries\fontsize{38}{44}\selectfont CMMDE Manual\par}
+\vspace{0.6cm}
+{\sffamily\Large \manualsubtitle\par}
+\vspace{0.25cm}
+{\sffamily\large\textcolor{cmmdeRule}{\manualtagline}\par}
+\vfill
+\begin{tcolorbox}[
+  colback=white,
+  colframe=cmmdeBlue,
+  width=0.78\textwidth,
+  arc=3mm,
+  boxrule=1pt,
+  left=14pt,
+  right=14pt,
+  top=12pt,
+  bottom=12pt
+]
+\color{cmmdeInk}
+{\sffamily\large\textbf{Author}}\par
+\vspace{0.2cm}
+{\sffamily\LARGE Aditya Wibawa Sakti}\par
+\vspace{0.45cm}
+{\sffamily\small Version generated from the CMMDE repository documentation.}
+\end{tcolorbox}
+\vfill
+{\sffamily\large May 2026\par}
+\vspace*{1cm}
+\end{titlepage}
+\nopagecolor
+\color{cmmdeInk}
+
+\begin{manualnote}
+\textbf{Scope.} This manual documents the command-line tools, selected library functionality, GUI workflows, generated files, and practical operating notes found in the CMMDE repository.
+\end{manualnote}
+
+\tableofcontents
+\newpage
+
+\section{CMMDE Manual}\label{cmmde-manual}
+
+\subsection{Overview}\label{overview}
+
+CMMDE, the Computational Molecular and Material Design Environment, is a
+Python-based toolkit for preparing, running, and post-processing
+molecular and materials-design calculations.
+
+The repository contains command-line programs, reusable Python modules,
+a Panel GUI, and example calculations. The main supported engines and
+helper programs are Orca, NWChem, xTB, DFTB+, DCDFTBMD, Quantum
+Espresso, GROMACS, DOCK6, Open Babel, Packmol, AmberTools, AFLOW,
+GNUPlot, and NCIPlot.
+
+\subsection{Repository Layout}\label{repository-layout}
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!bin/cmmde.py!}: main calculation launcher and
+  input generator.
+\item
+  \passthrough{\lstinline!bin/cmmdepre.py!}: preparation tools for
+  geometries, slabs, adsorbates, supercells, and clusters.
+\item
+  \passthrough{\lstinline!bin/cmmdepost.py!}: post-processing and
+  plotting tools.
+\item
+  \passthrough{\lstinline!bin/cmmde\_adsorbate.py!}: direct
+  adsorbate-site generator for slab models.
+\item
+  \passthrough{\lstinline!lib/!}: backend modules for engines, formats,
+  surfaces, crystals, clusters, docking, solution building, RDF, and MSD
+  analysis.
+\item
+  \passthrough{\lstinline!cmmde\_gui/!}: Panel-based graphical interface
+  and transition-state path helper.
+\item
+  \passthrough{\lstinline!examples/!}: completed example workflows for
+  energetics, xTB, transition-state search, nanoparticles, and solution
+  systems.
+\item
+  \passthrough{\lstinline!docs/!}: manual source and generated PDF
+  manual.
+\end{itemize}
+
+\subsection{Environment}\label{environment}
+
+CMMDE delegates calculation execution to external programs through
+environment variables. Configure only the tools you intend to use.
+
+Common variables:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!ORCA\_COMMAND!}: Orca executable command.
+\item
+  \passthrough{\lstinline!NWCHEM\_COMMAND!}: NWChem executable command.
+\item
+  \passthrough{\lstinline!XTB\_COMMAND!}: xTB executable command.
+\item
+  \passthrough{\lstinline!DFTB\_COMMAND!}: DFTB+ executable command.
+\item
+  \passthrough{\lstinline!DCDFTB\_COMMAND!}: DCDFTBMD executable
+  command.
+\item
+  \passthrough{\lstinline!QE\_COMMAND!}: Quantum Espresso
+  \passthrough{\lstinline!pw.x!} command.
+\item
+  \passthrough{\lstinline!QE\_DOS\_COMMAND!}: Quantum Espresso DOS
+  command.
+\item
+  \passthrough{\lstinline!QE\_PP\_COMMAND!}: Quantum Espresso
+  post-processing command.
+\item
+  \passthrough{\lstinline!GROMACS\_COMMAND!}: usually points to
+  \passthrough{\lstinline!lib/cmmde\_solution.py!}.
+\item
+  \passthrough{\lstinline!DOCK\_DIR!}: DOCK6 binary directory.
+\item
+  \passthrough{\lstinline!DOCK\_PARM!}: DOCK6 parameter directory.
+\item
+  \passthrough{\lstinline!DMS\_COMMAND!}: DMS surface-generation
+  command.
+\item
+  \passthrough{\lstinline!DPTOOLS\_DIR!}: DFTB+ helper tools directory.
+\item
+  \passthrough{\lstinline!NCI\_COMMAND!}: NCIPlot command.
+\end{itemize}
+
+Most run scripts are written for Slurm by default. Use
+\passthrough{\lstinline!-q false!} in \passthrough{\lstinline!cmmde.py!}
+where direct execution is supported.
+
+\subsection{Installation}\label{installation}
+
+Install the external engines first, then install CMMDE:
+
+\begin{lstlisting}[language=bash]
+git clone https://git.mki.or.id/coredev/cmmde
+cd cmmde
+./install.sh
+\end{lstlisting}
+
+If the installer expects \passthrough{\lstinline!/usr/bin/pip3.9!} and
+it is missing:
+
+\begin{lstlisting}[language=bash]
+ln -s /usr/bin/pip /usr/bin/pip3.9
+\end{lstlisting}
+
+For the GUI:
+
+\begin{lstlisting}[language=bash]
+pip install -Iv panel-chemistry==0.0.11
+cd cmmde_gui
+panel serve gui.py --autoreload
+\end{lstlisting}
+
+\subsection{Main Calculation CLI}\label{main-calculation-cli}
+
+Use \passthrough{\lstinline!cmmde.py!} to create
+\passthrough{\lstinline!cmmd.in!}, write a run script, and run or submit
+a calculation.
+
+General form:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i INPUT -s SOFTWARE -j JOB -m METHOD [options]
+\end{lstlisting}
+
+Core options:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-i!}, \passthrough{\lstinline!--input!}:
+  geometry input. XYZ, PDB, POSCAR, VASP, GEN, MOL2, or a SMILES string
+  are handled in different paths.
+\item
+  \passthrough{\lstinline!-s!}, \passthrough{\lstinline!--software!}:
+  \passthrough{\lstinline!orca!}, \passthrough{\lstinline!nwchem!},
+  \passthrough{\lstinline!xtb!}, \passthrough{\lstinline!dftb!},
+  \passthrough{\lstinline!dcdftb!}, \passthrough{\lstinline!qe!},
+  \passthrough{\lstinline!dock!}, \passthrough{\lstinline!gromacs!}, or
+  \passthrough{\lstinline!gmx!}.
+\item
+  \passthrough{\lstinline!-j!}, \passthrough{\lstinline!--job!}:
+  workflow type. Common values include \passthrough{\lstinline!sp!},
+  \passthrough{\lstinline!opt!}, \passthrough{\lstinline!freq!},
+  \passthrough{\lstinline!td!}, \passthrough{\lstinline!md!},
+  \passthrough{\lstinline!mtd!}, \passthrough{\lstinline!optcell!},
+  \passthrough{\lstinline!dock!}, \passthrough{\lstinline!path!},
+  \passthrough{\lstinline!scan!}, \passthrough{\lstinline!fix!},
+  \passthrough{\lstinline!neb!}, \passthrough{\lstinline!neb-ts!},
+  \passthrough{\lstinline!irc!}, \passthrough{\lstinline!goat!}, and
+  \passthrough{\lstinline!docker!}.
+\item
+  \passthrough{\lstinline!-m!}, \passthrough{\lstinline!--method!}:
+  engine method, such as \passthrough{\lstinline!XTB2!},
+  \passthrough{\lstinline!GFN2-xTB!}, \passthrough{\lstinline!DFTB3!},
+  \passthrough{\lstinline!DFTB3-diag!},
+  \passthrough{\lstinline!B3LYP/def2-svp!}, or Quantum Espresso
+  functional settings.
+\item
+  \passthrough{\lstinline!-c!}, \passthrough{\lstinline!--charge!}:
+  molecular charge.
+\item
+  \passthrough{\lstinline!-mult!}, \passthrough{\lstinline!--mult!}:
+  spin multiplicity.
+\item
+  \passthrough{\lstinline!-np!}, \passthrough{\lstinline!--nproc!}: CPU
+  count.
+\item
+  \passthrough{\lstinline!-q!}, \passthrough{\lstinline!--queue!}:
+  \passthrough{\lstinline!true!} for Slurm submission,
+  \passthrough{\lstinline!false!} for direct execution where
+  implemented.
+\end{itemize}
+
+\subsection{Orca Workflows}\label{orca-workflows}
+
+The Orca backend writes an Orca input file with method keywords,
+parallel settings, coordinates, and optional blocks.
+
+Supported job families:
+
+\begin{itemize}
+\tightlist
+\item
+  Single point: \passthrough{\lstinline!-j sp!}
+\item
+  Geometry optimization: \passthrough{\lstinline!-j opt!}
+\item
+  Frequency calculation: \passthrough{\lstinline!-j freq!}
+\item
+  Transition-state optimization: \passthrough{\lstinline!-j ts!}
+\item
+  NEB variants: \passthrough{\lstinline!-j neb!},
+  \passthrough{\lstinline!-j neb-ts!},
+  \passthrough{\lstinline!-j neb-ci!}
+\item
+  IRC: \passthrough{\lstinline!-j irc!}
+\item
+  TD-DFT: \passthrough{\lstinline!-j td!}
+\item
+  AIM: use \passthrough{\lstinline!-aim true!}
+\item
+  QMMM: use \passthrough{\lstinline!-qmatoms!},
+  \passthrough{\lstinline!-tc!}, \passthrough{\lstinline!-tmult!},
+  \passthrough{\lstinline!-qm2method!},
+  \passthrough{\lstinline!-qm2basis!}, and
+  \passthrough{\lstinline!-activeatoms!}
+\item
+  Solvation: implicit CPCM, CPCMC, SMD, ALPB, GBSA, DRACO, and Orca 6
+  SOLVATOR options
+\item
+  Docking through Orca 6 DOCKER: jobs containing
+  \passthrough{\lstinline!docker!}
+\item
+  Conformer search and reaction exploration:
+  \passthrough{\lstinline!goat!}, \passthrough{\lstinline!goat-react!},
+  \passthrough{\lstinline!goat-explore!}
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i geom.xyz -s orca -j sp -m "B3LYP/def2-svp" -np 8
+cmmde.py -i geom.xyz -s orca -j opt -m XTB2 -solvent water -q false
+cmmde.py -i reactant.xyz -s orca -j neb-ts -m "B3LYP/def2-svp" -produk product.xyz -trans ts_guess.xyz
+cmmde.py -i geom.xyz -s orca -j td -m "B3LYP/def2-svp" -nr 10 -tda true
+cmmde.py -i geom.xyz -s orca -j goat -m GFN2XTB -goat_iter 128
+\end{lstlisting}
+
+\subsection{xTB Workflows}\label{xtb-workflows}
+
+The xTB backend writes \passthrough{\lstinline!run.sh!} and optional
+\passthrough{\lstinline!cmmd.in!} control files.
+
+Supported jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!opt!}: geometry optimization.
+\item
+  \passthrough{\lstinline!freq!}: Hessian or frequency calculation.
+\item
+  \passthrough{\lstinline!opt,freq!}: optimization followed by Hessian
+  calculation.
+\item
+  \passthrough{\lstinline!fix!}: constrained optimization with fixed
+  distances, angles, dihedrals, atoms, or elements.
+\item
+  \passthrough{\lstinline!scan!}: constrained geometry scan.
+\item
+  \passthrough{\lstinline!path!}: reaction-path search using reactant
+  and product geometries.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i geom.xyz -s xtb -j opt -m XTB2 -c 0 -mult 1 -q false
+cmmde.py -i geom.xyz -s xtb -j opt,freq -m XTB2 -t 298.15
+cmmde.py -i reactant.xyz -s xtb -j path -produk product.xyz -nrun 4 -npoint 25
+cmmde.py -i geom.xyz -s xtb -j scan -dist 1,2,1.2 -scan 1.0,2.0,21 -scanmode sequential
+\end{lstlisting}
+
+\subsection{DFTB+ Workflows}\label{dftb-workflows}
+
+The DFTB+ backend converts structures to GEN when needed and writes
+\passthrough{\lstinline!cmmd.in!} for DFTB+.
+
+Supported inputs:
+
+\begin{itemize}
+\tightlist
+\item
+  XYZ
+\item
+  GEN
+\item
+  POSCAR or VASP, converted to \passthrough{\lstinline!in.gen!}
+\end{itemize}
+
+Supported jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!opt!}: geometry optimization.
+\item
+  \passthrough{\lstinline!optcell!}: lattice optimization.
+\end{itemize}
+
+Supported Hamiltonian families:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!XTB1!}
+\item
+  \passthrough{\lstinline!DFTB2!}
+\item
+  \passthrough{\lstinline!DFTB3!}
+\item
+  \passthrough{\lstinline!DFTB3diag!}
+\end{itemize}
+
+Useful options:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-activeatoms!}: atom range moved during
+  optimization.
+\item
+  \passthrough{\lstinline!-kpts!}: periodic k-point grid such as
+  \passthrough{\lstinline!2x2x2!}.
+\item
+  \passthrough{\lstinline!-hcorr!}: hydrogen-bond correction, usually
+  \passthrough{\lstinline!hdamp!}.
+\item
+  \passthrough{\lstinline!-para!}: parameter directory.
+\end{itemize}
+
+Example:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i POSCAR -s dftb -j optcell -m DFTB3 -kpts 2x2x2 -activeatoms 1:-1
+\end{lstlisting}
+
+\subsection{DCDFTBMD Workflows}\label{dcdftbmd-workflows}
+
+The DCDFTBMD backend writes \passthrough{\lstinline!cmmd.in!}, copies
+SKF parameter files, and supports DFTB and divide-and-conquer DFTB
+variants.
+
+Supported method keywords include:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!DFTB2!},
+  \passthrough{\lstinline!DFTB2\_gammah!}
+\item
+  \passthrough{\lstinline!DFTB3!}, \passthrough{\lstinline!DFTB3-diag!}
+\item
+  \passthrough{\lstinline!DCDFTB2!},
+  \passthrough{\lstinline!DCDFTB2\_gammah!}
+\item
+  \passthrough{\lstinline!DCDFTB3!},
+  \passthrough{\lstinline!DCDFTB3-diag!}
+\end{itemize}
+
+Supported jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!opt!}: geometry optimization.
+\item
+  \passthrough{\lstinline!cell!}: lattice optimization.
+\item
+  \passthrough{\lstinline!freq!}: vibrational frequency calculation.
+\item
+  \passthrough{\lstinline!td!}: excited-state calculation.
+\item
+  \passthrough{\lstinline!md!}: molecular dynamics.
+\item
+  \passthrough{\lstinline!mtd!}: metadynamics.
+\end{itemize}
+
+Important options:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-disp!}: dispersion model such as
+  \passthrough{\lstinline!D3!}, \passthrough{\lstinline!D3BJ!},
+  \passthrough{\lstinline!D3H5!}, or \passthrough{\lstinline!D4!}.
+\item
+  \passthrough{\lstinline!-para!}: SKF parameter directory.
+\item
+  \passthrough{\lstinline!-ens!}: \passthrough{\lstinline!NVE!},
+  \passthrough{\lstinline!NVT!}, or \passthrough{\lstinline!NPT!} style
+  ensemble option.
+\item
+  \passthrough{\lstinline!-tstat!}: thermostat, such as
+  \passthrough{\lstinline!andersen!},
+  \passthrough{\lstinline!berendsen!}, or
+  \passthrough{\lstinline!nose!}.
+\item
+  \passthrough{\lstinline!-dt!}, \passthrough{\lstinline!-ns!},
+  \passthrough{\lstinline!-mdprint!}: MD time step, number of steps, and
+  print interval.
+\item
+  \passthrough{\lstinline!-soft true!}: enable a virtual potential wall.
+\item
+  \passthrough{\lstinline!-cv!}, \passthrough{\lstinline!-ag1!},
+  \passthrough{\lstinline!-ag2!}, \passthrough{\lstinline!-ag3!},
+  \passthrough{\lstinline!-ag4!}: metadynamics collective variables and
+  atom groups.
+\item
+  \passthrough{\lstinline!-bufrad!}, \passthrough{\lstinline!-delta!}:
+  divide-and-conquer subsystem controls.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i geom.xyz -s dcdftb -j opt -m DFTB3 -disp D3BJ
+cmmde.py -i geom.xyz -s dcdftb -j md -m DFTB3 -ens NVT -tstat andersen -t 300 -ns 50000
+cmmde.py -i geom.xyz -s dcdftb -j mtd -m DFTB3 -cv distance -ag1 "1" -ag2 "2" -fesstart 1.0 -fesend 3.0
+\end{lstlisting}
+
+\subsection{Quantum Espresso
+Workflows}\label{quantum-espresso-workflows}
+
+The Quantum Espresso backend writes \passthrough{\lstinline!cmmd.in!}
+for \passthrough{\lstinline!pw.x!} and related post-processing commands.
+
+Supported jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!sp!}: mapped to \passthrough{\lstinline!scf!}.
+\item
+  \passthrough{\lstinline!opt!}: mapped to
+  \passthrough{\lstinline!relax!}.
+\item
+  \passthrough{\lstinline!optcell!}: mapped to
+  \passthrough{\lstinline!vc-relax!}.
+\item
+  \passthrough{\lstinline!md!}: mapped to \passthrough{\lstinline!md!}.
+\item
+  \passthrough{\lstinline!mdnpt!}: mapped to
+  \passthrough{\lstinline!vc-md!}.
+\item
+  \passthrough{\lstinline!band!}: mapped to
+  \passthrough{\lstinline!bands!}.
+\item
+  \passthrough{\lstinline!nscf!}: separate NSCF input generation.
+\item
+  \passthrough{\lstinline!charge!}: charge-density cube generation.
+\end{itemize}
+
+Important options:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-pseudo!}: pseudopotential directory.
+\item
+  \passthrough{\lstinline!-outdir!}: Quantum Espresso output directory.
+\item
+  \passthrough{\lstinline!-bravais!}: Bravais index.
+\item
+  \passthrough{\lstinline!-unit!}: \passthrough{\lstinline!angstrom!} or
+  \passthrough{\lstinline!bohr!}.
+\item
+  \passthrough{\lstinline!-ecutwfc!},
+  \passthrough{\lstinline!-ecutrho!}: wavefunction and density cutoffs.
+\item
+  \passthrough{\lstinline!-kpts!}: k-point grid.
+\item
+  \passthrough{\lstinline!-dftfunc!},
+  \passthrough{\lstinline!-extpseudo!}: pseudopotential naming.
+\item
+  \passthrough{\lstinline!-optalgo!}: ion or cell optimization
+  algorithm.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i POSCAR -s qe -j sp -kpts 4x4x4 -ecutwfc 60 -ecutrho 720
+cmmde.py -i POSCAR -s qe -j optcell -optalgo bfgs -cpress 0.0
+cmmdepost.py -s qe -j dos -outdir ./out -emin -9 -emax 16
+cmmdepost.py -s qe -j charge -outdir ./out
+\end{lstlisting}
+
+\subsection{NWChem}\label{nwchem}
+
+The NWChem path is available through
+\passthrough{\lstinline!-s nwchem!}. It writes NWChem inputs through
+\passthrough{\lstinline!lib/cmmde\_nw.py!} and supports basic job/method
+setup with charge, multiplicity, frequency scale, restart, convergence
+threshold, and iteration controls.
+
+Example:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -i geom.xyz -s nwchem -j opt -m "b3lyp 6-31g" -np 4
+\end{lstlisting}
+
+\subsection{DOCK6 Workflows}\label{dock6-workflows}
+
+The docking backend prepares receptor and ligand files, grids, sphere
+selections, and rigid or flexible docking inputs.
+
+Supported \passthrough{\lstinline!cmmde.py -s dock!} jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!readpdb!}: list ligands in a PDB file.
+\item
+  \passthrough{\lstinline!splitpdb!}: extract a named ligand to
+  \passthrough{\lstinline!lig\_NAME.pdb!}.
+\item
+  \passthrough{\lstinline!addH!}: protonate a small molecule with Open
+  Babel.
+\item
+  \passthrough{\lstinline!addcharge!}: assign ligand partial charges
+  with Open Babel.
+\item
+  \passthrough{\lstinline!sphgen!}: create DMS/sphere input files.
+\item
+  \passthrough{\lstinline!showsphere!}: convert selected spheres to PDB.
+\item
+  \passthrough{\lstinline!gridgen!}: write DOCK grid input.
+\item
+  \passthrough{\lstinline!rigiddock!}: prepare and run rigid docking.
+\item
+  \passthrough{\lstinline!flexdock!}: prepare and run flexible docking.
+\item
+  \passthrough{\lstinline!translig!}: translate ligand coordinates to
+  the docking box center.
+\item
+  \passthrough{\lstinline!sdf2xyz!}: split SDF ligands into XYZ files.
+\item
+  \passthrough{\lstinline!multiopt!},
+  \passthrough{\lstinline!checkopt!},
+  \passthrough{\lstinline!multiflexdock!}: multi-ligand optimization and
+  docking helper workflows.
+\end{itemize}
+
+Typical sequence:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -s dock -j readpdb -i receptor.pdb
+cmmde.py -s dock -j splitpdb -i receptor.pdb -ligname LIG
+cmmde.py -s dock -j addH -i ligand.pdb
+cmmde.py -s dock -j addcharge -i ligand_withH.pdb -chargetype gasteiger
+cmmde.py -s dock -j sphgen -i protein.pdb -ligand ligand.mol2 -dockrange 10
+cmmde.py -s dock -j showsphere
+cmmde.py -s dock -j gridgen -i protein.mol2
+cmmde.py -s dock -j flexdock -ligand ligand.mol2 -calcrmsd no
+\end{lstlisting}
+
+Use \passthrough{\lstinline!cmmdepost.py -j rigiddock!} or
+\passthrough{\lstinline!cmmdepost.py -j flexdock!} to summarize docking
+scores from generated \passthrough{\lstinline!RigidDock\_*!} or
+\passthrough{\lstinline!FlexDock\_*!} directories.
+
+\subsection{GROMACS and Solution
+Builder}\label{gromacs-and-solution-builder}
+
+The \passthrough{\lstinline!gromacs!} workflow delegates to
+\passthrough{\lstinline!lib/cmmde\_solution.py!}. It prepares solute and
+solvent molecules, assigns GAFF parameters through AmberTools, packs the
+solution with Packmol, converts topology with ACPYPE, and writes GROMACS
+input files for minimization, NVE, NVT, NPT, and production runs.
+
+Key options:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-mt!}, \passthrough{\lstinline!--solute!}:
+  comma-separated solute names without \passthrough{\lstinline!.xyz!}.
+\item
+  \passthrough{\lstinline!-mp!},
+  \passthrough{\lstinline!--solvent\_molecule!}: solvent name without
+  \passthrough{\lstinline!.xyz!}.
+\item
+  \passthrough{\lstinline!-ct!},
+  \passthrough{\lstinline!--solute\_charge!}: comma-separated solute
+  charges.
+\item
+  \passthrough{\lstinline!-cp!},
+  \passthrough{\lstinline!--solvent\_charge!}: solvent charge.
+\item
+  \passthrough{\lstinline!-pt!},
+  \passthrough{\lstinline!--solute\_percent!}: solute mass percentage.
+\item
+  \passthrough{\lstinline!-pp!},
+  \passthrough{\lstinline!--solvent\_percent!}: solvent mass percentage.
+\item
+  \passthrough{\lstinline!-Nump!},
+  \passthrough{\lstinline!--max\_solvent!}: maximum number of solvent
+  molecules.
+\item
+  \passthrough{\lstinline!-ctype!},
+  \passthrough{\lstinline!--charge\_type!}:
+  \passthrough{\lstinline!gas!}, \passthrough{\lstinline!bcc!}, or
+  \passthrough{\lstinline!dftb!}.
+\item
+  \passthrough{\lstinline!-prod!}: production ensemble, such as
+  \passthrough{\lstinline!nve!}, \passthrough{\lstinline!nvt!}, or
+  \passthrough{\lstinline!npt!}.
+\item
+  \passthrough{\lstinline!-nprod!}, \passthrough{\lstinline!-nequil!},
+  \passthrough{\lstinline!-nnpt!}, \passthrough{\lstinline!-dt!}: run
+  length and time-step controls.
+\item
+  \passthrough{\lstinline!-cat!}: optional cation for neutralization.
+\end{itemize}
+
+Example:
+
+\begin{lstlisting}[language=bash]
+cmmde.py -s gromacs -mt urea -mp water -ct 0 -pt 30 -pp 70 -Nump 100 -prod nve -nprod 10000 -ctype bcc
+\end{lstlisting}
+
+The examples under \passthrough{\lstinline!examples/larutan/!} show
+urea-water and urea-water-ammonia solution systems.
+
+\subsection{Pre-Processing CLI}\label{pre-processing-cli}
+
+Use \passthrough{\lstinline!cmmdepre.py!} to prepare structures before
+calculation.
+
+Supported jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!smi2xyz!}: convert a SMILES string to
+  \passthrough{\lstinline!geom.xyz!} using Open Babel.
+\item
+  \passthrough{\lstinline!mol2xyz!}, \passthrough{\lstinline!pdb2xyz!}:
+  convert molecule files to XYZ.
+\item
+  \passthrough{\lstinline!gen2poscar!}: convert DFTB GEN to POSCAR.
+\item
+  \passthrough{\lstinline!combinexyz!}: combine several XYZ files into
+  \passthrough{\lstinline!geom.xyz!}.
+\item
+  \passthrough{\lstinline!supercell!}: build a supercell with AFLOW.
+\item
+  \passthrough{\lstinline!surface!}: create a slab from a bulk
+  structure, write XYZ, GEN, and VASP outputs.
+\item
+  \passthrough{\lstinline!adsorb!}: call the adsorbate builder for a
+  slab.
+\item
+  \passthrough{\lstinline!clusadsorb!}: convert cluster XYZ to POSCAR
+  and place adsorbates.
+\item
+  \passthrough{\lstinline!poscar2xyz!}: convert POSCAR to XYZ through
+  GEN.
+\item
+  \passthrough{\lstinline!surfinfo!}: print frozen and active atom
+  serial numbers from a selective-dynamics POSCAR.
+\item
+  \passthrough{\lstinline!cluster!}: generate simple cluster models.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmdepre.py -j smi2xyz -i "CCO"
+cmmdepre.py -j combinexyz -i "solute.xyz solvent.xyz"
+cmmdepre.py -j supercell -i POSCAR -s 2x2x2
+cmmdepre.py -j surface -i bulk.vasp -hkl 111 -s 2x2 -n 4 -v 20
+cmmdepre.py -j surfinfo -i slab_111.vasp
+cmmdepre.py -j cluster -e Au -t icosahedron -n 3 -lc 4.08
+cmmdepre.py -j cluster -e Au -t decahedron -npar 4 -nper 3 -lc 4.08
+\end{lstlisting}
+
+\subsection{Adsorbate Builder}\label{adsorbate-builder}
+
+\passthrough{\lstinline!bin/cmmde\_adsorbate.py!} uses pymatgen to
+locate possible adsorption sites and place adsorbate molecules on slabs.
+
+Inputs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!-s!}, \passthrough{\lstinline!--slab!}: slab
+  POSCAR file.
+\item
+  \passthrough{\lstinline!-ad!}, \passthrough{\lstinline!--ad!}:
+  adsorbate structure file.
+\item
+  \passthrough{\lstinline!-height!}: surface-site selection height.
+\item
+  \passthrough{\lstinline!-d!}, \passthrough{\lstinline!--distance!}:
+  adsorbate distance from the slab.
+\item
+  \passthrough{\lstinline!-t!}, \passthrough{\lstinline!--type!}:
+  adsorption type, such as \passthrough{\lstinline!ontop!},
+  \passthrough{\lstinline!bridge!}, or \passthrough{\lstinline!hollow!}.
+\item
+  \passthrough{\lstinline!-all true!}: generate all supported site
+  types.
+\item
+  \passthrough{\lstinline!-dyn!}: height cutoff for selective-dynamics
+  flags.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmde_adsorbate.py -s slab.vasp -ad co.xyz -height 2.0 -d 1.8 -t ontop
+cmmde_adsorbate.py -s slab.vasp -ad h2o.xyz -height 2.0 -d 2.0 -all true
+\end{lstlisting}
+
+Generated files include \passthrough{\lstinline!adsorbent.vasp!},
+\passthrough{\lstinline!ontop\_*.vasp!},
+\passthrough{\lstinline!bridge\_*.vasp!}, and
+\passthrough{\lstinline!hollow\_*.vasp!}.
+
+\subsection{Post-Processing CLI}\label{post-processing-cli}
+
+Use \passthrough{\lstinline!cmmdepost.py!} after a calculation has
+produced engine output files.
+
+General form:
+
+\begin{lstlisting}[language=bash]
+cmmdepost.py -s SOFTWARE -j JOB [options]
+\end{lstlisting}
+
+Common molecular post-processing jobs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!sp!}: print final single-point energy.
+\item
+  \passthrough{\lstinline!opt!}: extract optimized energy, HOMO/LUMO
+  gap, optimization curve, and optimized structure when supported.
+\item
+  \passthrough{\lstinline!ir!}: generate
+  \passthrough{\lstinline!IR.pdf!} and
+  \passthrough{\lstinline!IR\_fit.dat!} from Orca vibrational output.
+\item
+  \passthrough{\lstinline!thermo!}: print electronic energy, ZPE,
+  thermal corrections, enthalpy, and Gibbs free energy.
+\item
+  \passthrough{\lstinline!gap!}: print HOMO, LUMO, and gap.
+\item
+  \passthrough{\lstinline!td!}: generate UV/Vis spectrum plot from Orca
+  or DCDFTB output.
+\item
+  \passthrough{\lstinline!force!}: extract Orca gradient data.
+\item
+  \passthrough{\lstinline!reax!}: compute reaction energies from
+  subdirectories.
+\item
+  \passthrough{\lstinline!ts!}: compute forward and backward activation
+  energies from reactant, transition-state, and product directories.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmdepost.py -s orca -j opt -m XTB2
+cmmdepost.py -s orca -j ir
+cmmdepost.py -s orca -j thermo
+cmmdepost.py -s orca -j reax -irx "1h2+1o2->1h2o"
+cmmdepost.py -s orca -j ts -irx "1reactant->1ts->1product"
+\end{lstlisting}
+
+Molecular dynamics and metadynamics post-processing:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!msdcom!}: center-of-mass mean-square
+  displacement from a trajectory.
+\item
+  \passthrough{\lstinline!msdfit!}: fit MSD data.
+\item
+  \passthrough{\lstinline!rdf!}: radial distribution function.
+\item
+  \passthrough{\lstinline!cv!}: plot metadynamics collective variable
+  history from \passthrough{\lstinline!biaspot!}.
+\item
+  \passthrough{\lstinline!fes!}: extract and plot a free-energy surface
+  from \passthrough{\lstinline!fes.dat!}.
+\item
+  \passthrough{\lstinline!barrier!}: estimate barriers from
+  \passthrough{\lstinline!fes\_N.dat!}.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmdepost.py -j rdf -traj traject.xyz -l cmmd.in -p O-O -r 10 -res 0.01
+cmmdepost.py -j msdcom -g "URA*8*10:SLV*3*100" -traj traject.xyz -l cmmd.in -dt 0.5
+cmmdepost.py -s dcdftb -j cv -cv distance -metafreq 100
+cmmdepost.py -s dcdftb -j fes -ngaus 50 -fesstart 1.0 -fesend 3.0 -fesbin 0.01
+cmmdepost.py -s dcdftb -j barrier -ngaus 50
+\end{lstlisting}
+
+Docking post-processing:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!rigiddock!}: summarize rigid docking scores.
+\item
+  \passthrough{\lstinline!flexdock!}: summarize flexible docking scores.
+\item
+  \passthrough{\lstinline!checkopt!}: check multi-ligand optimization
+  status.
+\item
+  \passthrough{\lstinline!dock!} with
+  \passthrough{\lstinline!-s dcdftb!}: compute docking or interaction
+  energies from a reaction expression.
+\end{itemize}
+
+Electronic-structure and plotting helpers:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!cell!}: call AFLOW cell-data analysis.
+\item
+  \passthrough{\lstinline!dos!} with \passthrough{\lstinline!-s dftb!}:
+  run \passthrough{\lstinline!dp\_dos!} on DFTB+
+  \passthrough{\lstinline!band.out!}.
+\item
+  \passthrough{\lstinline!pdos!} with \passthrough{\lstinline!-s dftb!}:
+  run projected DOS conversion.
+\item
+  \passthrough{\lstinline!plot!}: plot a two-column
+  \passthrough{\lstinline!.dat!} file to PDF.
+\item
+  \passthrough{\lstinline!nci2d!}: write NCIPlot input and Slurm script.
+\item
+  \passthrough{\lstinline!nciplot!}: create NCI plot image from
+  \passthrough{\lstinline!cmmd.dat!}.
+\item
+  \passthrough{\lstinline!dos!} with \passthrough{\lstinline!-s qe!}:
+  write and run Quantum Espresso DOS input.
+\item
+  \passthrough{\lstinline!charge!} with \passthrough{\lstinline!-s qe!}:
+  write and submit Quantum Espresso charge-density post-processing.
+\end{itemize}
+
+Examples:
+
+\begin{lstlisting}[language=bash]
+cmmdepost.py -j plot -file optimized.dat -xlabel Step -ylabel Energy
+cmmdepost.py -s dftb -j dos
+cmmdepost.py -s qe -j dos -outdir ./out -emin -9 -emax 16
+cmmdepost.py -j nci2d -np 4 -grid FINE
+cmmdepost.py -j nciplot
+\end{lstlisting}
+
+\subsection{GUI Workflows}\label{gui-workflows}
+
+The GUI in \passthrough{\lstinline!cmmde\_gui/gui.py!} exposes common
+tasks:
+
+\begin{itemize}
+\tightlist
+\item
+  user and work-directory creation;
+\item
+  molecule upload or sketch-to-3D preparation;
+\item
+  main calculations for Orca, xTB, DCDFTBMD, Quantum Espresso, and
+  GROMACS;
+\item
+  post-calculation jobs such as frequency, RDF, MSD, TD,
+  thermochemistry, optimized energy, and IR plotting;
+\item
+  surface builder with material upload, Miller index, supercell size,
+  and layer controls;
+\item
+  solution builder with solute and solvent uploads;
+\item
+  structure visualization.
+\end{itemize}
+
+Start it with:
+
+\begin{lstlisting}[language=bash]
+cd cmmde_gui
+panel serve gui.py --autoreload
+\end{lstlisting}
+
+The transition-state path helper in
+\passthrough{\lstinline!cmmde\_gui/ts\_finder.py!} accepts reactant and
+product XYZ files, path parameters, and creates an xTB path workflow.
+
+\subsection{Library Functionality}\label{library-functionality}
+
+The \passthrough{\lstinline!lib/!} directory contains reusable
+functionality used by the CLIs:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!cmmde\_orca.py!},
+  \passthrough{\lstinline!cmmde\_nw.py!},
+  \passthrough{\lstinline!cmmde\_xtb.py!},
+  \passthrough{\lstinline!cmmde\_dftb.py!},
+  \passthrough{\lstinline!cmmde\_dcdftb.py!},
+  \passthrough{\lstinline!cmmde\_qe.py!}: engine input generators.
+\item
+  \passthrough{\lstinline!cmmde\_dock.py!}: DOCK6 preparation, docking,
+  and multi-ligand helper functions.
+\item
+  \passthrough{\lstinline!cmmde\_solution.py!}: GROMACS solution-system
+  builder and AmberTools/Packmol integration.
+\item
+  \passthrough{\lstinline!cmmde\_rdf.py!},
+  \passthrough{\lstinline!cmmde\_msd\_com.py!}: MD trajectory analysis.
+\item
+  \passthrough{\lstinline!cmmde\_surface.py!},
+  \passthrough{\lstinline!cmmde\_surface\_with\_termination.py!},
+  \passthrough{\lstinline!cmmde\_tools.py!}: slab, surface, cell,
+  sorting, stacking, and geometry helpers.
+\item
+  \passthrough{\lstinline!cmmde\_atoms.py!},
+  \passthrough{\lstinline!cmmde\_cell.py!},
+  \passthrough{\lstinline!cmmde\_formats.py!},
+  \passthrough{\lstinline!cmmde\_unit.py!}: ASE-like atoms, cells, and
+  file I/O utilities.
+\item
+  \passthrough{\lstinline!cmmde\_bravais.py!},
+  \passthrough{\lstinline!cmmde\_cubic.py!},
+  \passthrough{\lstinline!cmmde\_hexagonal.py!},
+  \passthrough{\lstinline!cmmde\_tetragonal.py!},
+  \passthrough{\lstinline!cmmde\_orthorhombic.py!},
+  \passthrough{\lstinline!cmmde\_monoclinic.py!},
+  \passthrough{\lstinline!cmmde\_triclinic.py!}: lattice factories.
+\item
+  \passthrough{\lstinline!cmmde\_icosahedron.py!},
+  \passthrough{\lstinline!cmmde\_decahedron.py!},
+  \passthrough{\lstinline!cmmde\_tetrahedron.py!},
+  \passthrough{\lstinline!cmmde\_octahedron.py!}: cluster builders.
+\item
+  \passthrough{\lstinline!cmmde\_mass.py!},
+  \passthrough{\lstinline!cmmde\_hubbard.py!},
+  \passthrough{\lstinline!cmmde\_symbols.py!},
+  \passthrough{\lstinline!cmmde\_data.py!}: element, mass, symbol, and
+  DFTB parameter helpers.
+\end{itemize}
+
+\subsection{Examples}\label{examples}
+
+The \passthrough{\lstinline!examples/!} directory provides reference
+outputs and run scripts:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!examples/energetics/!}: Orca energetic
+  examples for \passthrough{\lstinline!h2o!},
+  \passthrough{\lstinline!o2!}, \passthrough{\lstinline!ch4!}, and
+  \passthrough{\lstinline!co2!}.
+\item
+  \passthrough{\lstinline!examples/xtb/!}: xTB optimization and scan
+  outputs.
+\item
+  \passthrough{\lstinline!examples/ts/!}: transition-state workflow
+  files.
+\item
+  \passthrough{\lstinline!examples/nano/!}: nanoparticle structure
+  example.
+\item
+  \passthrough{\lstinline!examples/larutan/!}: solution-system setup and
+  GROMACS run examples.
+\end{itemize}
+
+Example run scripts show the expected generated Slurm structure and
+engine commands.
+
+\subsection{Generated Files}\label{generated-files}
+
+Common generated files:
+
+\begin{itemize}
+\tightlist
+\item
+  \passthrough{\lstinline!geom.xyz!}: geometry file generated from
+  SMILES or conversion.
+\item
+  \passthrough{\lstinline!geom.smi!}: SMILES input file generated before
+  Open Babel conversion.
+\item
+  \passthrough{\lstinline!cmmd.in!}: engine input file.
+\item
+  \passthrough{\lstinline!cmmd.out!}: engine output file.
+\item
+  \passthrough{\lstinline!run.sh!}: execution script.
+\item
+  \passthrough{\lstinline!run\_babel.sh!},
+  \passthrough{\lstinline!run\_grid.sh!},
+  \passthrough{\lstinline!run\_sphgen.sh!},
+  \passthrough{\lstinline!run\_nci.sh!}: helper run scripts.
+\item
+  \passthrough{\lstinline!cmmd.xyz!}: optimized or parsed geometry.
+\item
+  \passthrough{\lstinline!cmmd.opt!},
+  \passthrough{\lstinline!cmmd\_trj.xyz!},
+  \passthrough{\lstinline!traject.xyz!},
+  \passthrough{\lstinline!velocity!}, \passthrough{\lstinline!biaspot!},
+  \passthrough{\lstinline!fes.dat!}: engine-specific outputs.
+\item
+  \passthrough{\lstinline!optimized.dat!},
+  \passthrough{\lstinline!optimized.pdf!}: optimization summary and
+  plot.
+\item
+  \passthrough{\lstinline!IR\_fit.dat!},
+  \passthrough{\lstinline!IR.pdf!}: IR spectrum data and plot.
+\item
+  \passthrough{\lstinline!uv.dat!},
+  \passthrough{\lstinline!plot\_uv.pdf!}: UV/Vis spectrum data and plot.
+\item
+  \passthrough{\lstinline!cv.dat!}, \passthrough{\lstinline!cv.pdf!},
+  \passthrough{\lstinline!fes\_N.dat!},
+  \passthrough{\lstinline!fes.pdf!}: metadynamics analysis outputs.
+\item
+  \passthrough{\lstinline!DockTable.dat!}: docking score table for large
+  ligand sets.
+\item
+  \passthrough{\lstinline!SistemLarutan/!}: generated solution-system
+  directory.
+\end{itemize}
+
+Run separate projects in separate directories because CMMDE
+intentionally writes many standard filenames.
+
+\subsection{Practical Notes}\label{practical-notes}
+
+\begin{itemize}
+\tightlist
+\item
+  Use \passthrough{\lstinline!PYTHONPATH=lib!} when running scripts
+  directly from the repository without installation.
+\item
+  Use one calculation directory per molecule or material to avoid
+  overwriting \passthrough{\lstinline!cmmd.in!},
+  \passthrough{\lstinline!cmmd.out!}, and
+  \passthrough{\lstinline!run.sh!}.
+\item
+  Some helper workflows assume Slurm and write
+  \passthrough{\lstinline!sbatch!} scripts.
+\item
+  Some functionality requires large external stacks, especially
+  AmberTools, Packmol, GROMACS, pymatgen, ASE, scipy, matplotlib,
+  prettytable, gmxscript, AFLOW, DOCK6, and NCIPlot.
+\item
+  The old Indonesian option aliases for some solution-builder inputs
+  remain available for compatibility, but the visible help now prefers
+  English names.
+\end{itemize}
+
+\end{document}

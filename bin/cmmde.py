@@ -13,551 +13,574 @@ from cmmde_xtb import xtb
 import time
 
 
-parser = argparse.ArgumentParser(description='Computational Molecular & Material Design Interface')
-# Geometry input file, without this, your calculation won't proceed.
-parser.add_argument('-i','--input',type=str,default='geom.xyz',help='Input geometri dalam koordinat Cartesian')
-parser.add_argument('-cons','--constraints',type=str,default='None',help='Membekukan ikatan, sudut ikatan, dan sebagainya selama proses optimasi geometri. Periksa manual Orca 5.0 lebih lanjut mengenai ini.')
-# Charge and spin multiplicity of the molecule.
-parser.add_argument('-c','--charge',type=int,default=0, help='Muatan molekul')
-parser.add_argument('-mult','--mult',type=int,default=1, help='Multiplisitas molekul')
-# Inputs about the software, type of job, and computational methods.
-parser.add_argument('-s','--software',type=str,default='orca',help='Software yang digunakan. Pilihan: orca, dcdftb, gromacs')
-parser.add_argument('-j','--job',type=str,default='sp',help='Jenis perhitungan yang dilakukan. Pilihan: sp, opt, freq, md, mtd, td, dock.')
-parser.add_argument('-m','--method',type=str,default='XTB2',help='Metode yang digunakan dalam perhitungan. Pilihan: XTB, XTB2, DFTB, DFTB2, DFTB3-diag, dan sebagainya.')
-# Inputs about the frequency calculations in Orca.
-parser.add_argument('-sfreq','--scalefreq',type=float,default=1, help='Faktor skala frekuensi yang digunakan.')
-# Input yang berkaitan dengan perhitungan menggunakan software DCDFTBMD
-parser.add_argument('-disp','--dispersion',type=str,default='None', help='Model koreksi dispersi jika menggunakan software DCDFTB. Pilihan: None, D3, D3BJ, D3H5.')
-parser.add_argument('-para','--parapath',type=str,default='/Users/adit/opt/dftbplus/external/slakos/origin/3ob-3-1',help='Lokasi folder berisikan himpunan parameter DFTB yang akan digunakan.')
-parser.add_argument('-iter','--iter',type=int,default=9999, help='Jumlah iterasi dalam optimasi geometri dan jenis perhitungan lainnya')
-parser.add_argument('-ens','--ensembel',type=str,default='NVE', help='Ensembel yang digunakan dalam simulasi dinamika molekul. Pilihan: NVE, NVT, dan NPT.')
-parser.add_argument('-tstat','--thermostat',type=str,default='andersen', help='Termostat yang digunakan dalam simulasi NVT. Pilihan: andersen,berendsen,dan nose')
-parser.add_argument('-t','--temp', type=str, default='298.15',help='Suhu yang digunakan dalam perhitungan frekuensi maupun simulasi MD dan perhitungan frekuensi dalam satuan Kelvin.')
-parser.add_argument('-dt','--deltat',type=float, default=1.0, help='Selang waktu integrasi dalam simulasi dinamika molekul dalam satuan femtodetik.')
-parser.add_argument('-mdprint','--mdprint',type=int,default=10, help='Berapa step sekali struktur dicetak. Default=10.')
-parser.add_argument('-rest','--restart',type=str,default='false',help='Apakah dilakukan restart simulasi MD?')
-parser.add_argument('-nvtdir','--nvtdir',type=str,default='../NVT')
-parser.add_argument('-ns','--nstep', type=int, default=50000,help='Banyaknya step dalam simulasi MD.')
-parser.add_argument('-np','--nproc',type=int,default=1, help='Jumlah CPU yang digunakan')
-# Opsi kondisi PBC
-parser.add_argument('-a1','--a1',type=float, default=0, help='panjang vektor a1')
 
-parser.add_argument('-a2','--a2',type=float, default=0, help='panjang vektor a2')
-parser.add_argument('-a3','--a3',type=float, default=0, help='panjang vektor a3')
-parser.add_argument('-b1','--b1',type=float, default=0, help='panjang vektor b1')
-parser.add_argument('-b2','--b2',type=float, default=0, help='panjang vektor b2')
-parser.add_argument('-b3','--b3',type=float, default=0, help='panjang vektor b3')
-parser.add_argument('-c1','--c1',type=float, default=0, help='panjang vektor c1')
-parser.add_argument('-c2','--c2',type=float, default=0, help='panjang vektor c2')
-parser.add_argument('-c3','--c3',type=float, default=0, help='panjang vektor c3')
-# Input spesifik program DFTB+
-parser.add_argument('-hcorr','--hcorr',type=str, default='hdamp',help='Koreksi ikatan hidrogen. Default: hdamp. Pilihan: H5.')
-# Input yang berkaitan dengan penyiapan sistem larutan
-parser.add_argument('-mt', '--terlarut', type=str, help='Nama file molekul terlarut dalam format .xyz (ditulis tanpa ekstensi).')
-parser.add_argument('-ct', '--c_terlarut', type=str, help='Muatan bersih molekul terlarut.',default=0)
-parser.add_argument('-pt', '--persen_terlarut', type=str, default=50, help='Persen massa terlarut. Jika lebih dari satu terlarut, pisahkan dengan koma.')
-parser.add_argument('-pp', '--persen_pelarut', type=str, default=50, help='Persen massa pelarut. Default:50')
-parser.add_argument('-l', '--lapang', type=float, default=5, help='Panjang tambahan (Angstrom) pada rusuk kubus untuk menghindari bad contact. Default: 10.0.')
-parser.add_argument('-rc','--rcol',type=float,default=0, help='Additional Coulombic radius for PME calculation')
-parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Apakah ingin mengkonversi ke dalam format koordinat xyz?')
-parser.add_argument('-mp', '--pelarut', type=str, help='Nama file molekul pelarut dalam format .xyz (ditulis tanpa ekstensi).')
-parser.add_argument('-nequil','--nequil',type=int, default=50000, help='Jumlah step pada saat ekuilibrasi.')
-parser.add_argument('-nnpt','--nnpt',type=int, default=50000, help='Jumlah step pada saat ekuilibrasi NPT.')
-parser.add_argument('-comp','--compress',type=float, default=4.5e-6, help='Nilai kompresibilitas. Default=4.5e-6.')
-parser.add_argument('-nprod','--nprod',type=int, default=400000, help='Jumlah step pada saat production.')
-parser.add_argument('-prod', '--production', type=str, default='None', help='Ensembel yang digunakan dalam production run. Pilihan:nve,npt,nvt.')
-parser.add_argument('-cp', '--c_pelarut', type=int, default=0, help='Muatan bersih molekul pelarut')
-parser.add_argument('-ctype','--charge_type',type=str, default='gas', help='Tipe muatan yang digunakan untuk parameterisasi muatan.')
-parser.add_argument('-Nump','--NumPelarut', type=int, default=100, help='Jumlah molekul pelarut maksimum dalam sistem larutan. Default = 100.')
-parser.add_argument('-cat','--cation',type=str, default='none',help='Kation yang digunakan untuk menetralkan muatan sistem larutan.')
-parser.add_argument('-p', '--pressure', default=1.0, type=float, help='Tekanan dalam satuan bar')
-parser.add_argument('--packmol', type=str, default='/Users/adit/opt/packmol/packmol')
-# Opsi untuk melakukan restart simulasi MD
-parser.add_argument('-traj','--traject',type=str, default='../NVT/traject',help='File trayektori dari simulasi sebelumnya')
-parser.add_argument('-vel','--velocity',type=str, default='../NVT/velocity',help='File kecepatan atom dari simulasi sebelumnya')
-parser.add_argument('-inp','--dftbinp',type=str, default='../NVT/dftb.inp',help='File dftb.inp dari simulasi sebelumnya.')
+class CMMDEApplication:
+    def run(self, argv=None):
+        if argv is None:
+            argv = sys.argv[1:]
 
-# Opsi untuk dinding potensial virtual
-parser.add_argument('-soft','--soft',type=str,default='false',help='Apakah dinding potensial akan digunakan?. Pilihan: true, false.')
-parser.add_argument('-softtype','--softtype',type=str,default='SPHERE',help='Jenis dinding apakah yang akan anda pakai? Baca lebih lanjut manual DCDFTBMD.')
-parser.add_argument('-softrange','--softrange',type=float,default=10,help='Ukuran dinding potensial yang anda gunakan. Default = 10 angstrom')
-parser.add_argument('-softcenter','--softcenter',type=str,default='COM',help='Jenis pusat koordinat dinding potensial. Default = COM')
-parser.add_argument('-metarest','--metarest',type=str,default='false',help='Apakah dilakukan restart simulasi metadinamika?. Pilihan: true, false.')
-parser.add_argument('-metafreq','--metafreq',type=int,default=100, help='Dalam berapa step sekali potensial Gaussian ditambahkan?')
-parser.add_argument('-metaheight','--metaheight',type=float,default=3.0e-3,help='Ketinggian potensial Gaussian dalam satuan Hartree. Default = 3.0e-3')
-parser.add_argument('-cv','--cvtype',type=str,default='coordnum',help='Pilihan collective variable (CV) yang digunakan. Pilihan: coordnum, distance, angle, dihedral, distancediff, distanceadd, meandistance, pointplanedistance.')
-parser.add_argument('-metawidth','--metawidth',type=float,default=0.1,help='Lebar potensial Gaussian yang digunakan (dalam satuan yang sama dengan satuan cv). Default = 0.1')
-parser.add_argument('-pow1','--pow1',type=float,default=6,help='Nilai pangkat pertama pada definisi bilangan koordinasi rasional. Default = 6')
-parser.add_argument('-pow2','--pow2',type=float,default=12,help='Nilai pangkat kedua pada definisi bilangan koordinasi rasional. Default = 12')
-parser.add_argument('-rcut','--rcut',type=float,default=1.6,help='Jarak cutoff pada definisi bilangan koordinasi dalam satuan angstrom. Default = 1.6')
-parser.add_argument('-fesstart','--fesstart',type=float,default=0, help='Titik minimum CV. Default = 0.')
-parser.add_argument('-fesend','--fesend',type=float,default=1, help='Titik maksimum CV. Defalt = 1.')
-parser.add_argument('-fesbin','--fesbin',type=float,default=0.01,help='Selang CV. Default = 0.01')
-parser.add_argument('-ag1','--ag1',type=str,help='Grup atom pertama dalam sebuah CV.')
-parser.add_argument('-ag2','--ag2',type=str,help='Grup atom kedua dalam sebuah CV.')
-parser.add_argument('-ag3','--ag3',type=str,help='Grup atom ketiga dalam sebuah CV.')
-parser.add_argument('-ag4','--ag4',type=str,help='Grup atom keempat dalam sebuah CV.')
-# Input terkait DC setup
-parser.add_argument('-bufrad','--bufrad',type=float,default=3.0,help='Radius buffer yang digunakan dalam sebuah subsistem. Default: 3.0')
-parser.add_argument('-delta','--delta',type=float,default=3.0,help='Panjang rusuk kubus virual yang dibuat untuk membelah-belah subsistem. Default: 3.0')
-parser.add_argument('-opttype','--opttype',type=str,default='bfgs', help='Jenis algoritma optimasi geometri yang digunakan dalam program DFTBUP maupun DCDFTBMD. Default: bfgs. Pilihan: sd, cg, qm, fire.')
-parser.add_argument('-freqtype','--freqtype',type=int,default=1, help='Jenis perhitungan frekuensi vibrasi yang dilakukan, analitik (1) atau numerik (2). Default: 1, pilihan: 2.')
-parser.add_argument('-econv','--econv',type=float,default=1e-6, help='Batas konvergensi perhitungan energi.')
-parser.add_argument('-dconv','--dconv',type=float,default=1e-6, help='Batas konvergensi perhitungan gradien.')
-# Input yang berkaitan dengan persiapan docking
-parser.add_argument('-ligname','--ligname',type=str,help='Nama ligan yang ingin diekstrak strukturnya')
-parser.add_argument('-ligand','--ligand',type=str,help='File ligand dalam format .mol2. Format harus .xyz jika ligand bukan merupakan native ligand.')
-parser.add_argument('-dockrange','--dockrange',type=float,default=10,help='Radius yang diperhitungkan sebagai sisi aktif di sekitar ligan asli.')
-parser.add_argument('-chargetype','--chargetype',type=str,default='qtpie',help='Tipe muatan parsial untuk ligan. Pilihan: qtpie, gasteiger, eem, eem2015ba, eem2015bm, eem2015bn, eem2015ha, eem2015hm, eem2015hn, eqeq, mmff94, dan qeq.')
-parser.add_argument('-calcrmsd','--calcrmsd',type=str,default='no',help='Apakah ingin menghitung RMSD saat docking?')
-parser.add_argument('-nlig','--nligands',type=int,help='Jumlah ligan yang akan didocking.')
-# Model Pelarut Implisit
-parser.add_argument('-solvent','--solvent',type=str,default='none',help='Pelarut yang digunakan dalam perhitungan.')
-parser.add_argument('-solvtype','--solvtype',type=str,default='CPCM', help='Model pelarut implisit yang digunakan. Pilihan: CPCM, CPCMC, GBSA,dan GBSA.')
-parser.add_argument('-cpcmsurf','--cpcmsurface',type=str,default='VDW',help='Pilihan model skema muatan titik dalam pemodelan pelarut implisit. Pilihan: VDW dan SES.')
-parser.add_argument('-draco','--draco',type=bool,default=False,help='Apakah ingin menggunakan model DRACO? Default: False.')
-parser.add_argument('-draco_c','--draco_charges',type=str,default='eeq',help='Pilihan tipe muatan dalam model DRACO. Default: eeq, pilihan lain: ceh.')
-# Input for the solvator module in Orca6
-parser.add_argument('-solvator','--solvator',type=bool,default=False, help='Apakah ingin menggunakan pelarut explisit? Default: False.')
-parser.add_argument('-nsolv','--nsolv',type=int,default=5, help='Jumlah pelarut yang digunakan dalam model pelarut eksplisit. Default: 5.')
-parser.add_argument('-solventfile','--solventfile',type=str,default='none',help='File pelarut yang digunakan jika digunakan pelarut yang tidak ada dalam model ALPB.')
-parser.add_argument('-solvprint','--solvprint',type=str,default='NORMAL',help='Seberapa detail output perhitungan solvator. Default: NORMAL, pilihan: LOW, HIGH.')
-parser.add_argument('-randomsolv','--randomsolv',type=str, default='True', help='Apakah pelarut diletakkan secara sangat acak? Default: False.')
-parser.add_argument('-fixsolute','--fixsolute',type=str, default='True',help='Apakah posisi terlarut tidak berubah selama proses solvasi. Default: True.')
-parser.add_argument('-use_eeq','--use_eeq',type=str, default='True', help='Apakah akan digunakan model muatan EEQ dalam model Stochastic? Default: True.')
-parser.add_argument('-droplet','--droplet',type=str,default='False',help='Apakah ingin dibuat model droplet? Default: False.')
-parser.add_argument('-r_droplet','--droplet_radius',type=float,default=8.0, help='Radius droplet dalam Angstrom. Default: 10.0.')
-# DOCKER module in Orca 6
-parser.add_argument('-guest','--guest',type=str, default='none',help='File untuk docking menggunakan Orca.')
-parser.add_argument('-guestcharge','--guestcharge',type=int, default=0,help='Muatan molekul ligan/guest yang akan didocking. Default:0.')
-parser.add_argument('-docklevel','--docklevel',type=str,default='NORMAL', help='Tingkat akurasi docking. Default: NORMAL. Pilihan: SCREENING, COMPLETE.')
-parser.add_argument('-nrepeatguest','--nrepeatguest',type=int,default=1, help='Jumlah ligan yang akan dilibatkan dalam docking. Default: 1.')
-parser.add_argument('-cumulativeguest','--cumulativeguest',type=str,default='False',help='Update file ligan yang akan didocking. Default: False.')
-parser.add_argument('-fixhost','--fixhost',type=str,default='False', help='Struktur host tidak dioptimasi? Default: False.')
-parser.add_argument('-evpes','--evpes',type=str,default='GFNFF',help='Pilihan metode dalam proses docking. Default: GFNFF. Pilihan: GFNFF, GFN0XTB, GFN1XTB, GFN2XTB.')
-parser.add_argument('-nopt','--nopt',type=int,default=10,help='Jumlah struktur yang akan dioptimasi setelah proses docking. Default: 10.')
-parser.add_argument('-no_opt','--no_opt',type=str,default='False',help='Tidak melakukan optimasi setelah proses docking. Default:False.')
-# GOAT module related in Orca 6
-parser.add_argument('-goat_iter','--goat_iter',type=int, default=128, help='Maksimum iterasi GOAT. Default: 128.')
-parser.add_argument('-goat_opt_iter','--goat_opt_iter',type=int,default=256,help='Jumlah maksimum optimasi geometri per iterasi GOAT. Default: 256.')
-parser.add_argument('-skip_initopt','--skip_initopt',type=str,default='False', help='Skip optimasi geometri sebelum melakukan GOAT. Default: False.')
-parser.add_argument('-randomseed','--randomseed',type=str,default='True',help='Melakukan sampling random number dalam GOAT? Default: True.')
-parser.add_argument('-readensemble','--readensemble',type=str,default='none',help='File (jika ada) ensemble konformer dengan format seperti halnya output GOAT.')
-parser.add_argument('-autowall','--autowall',type=str,default='False',help='Menambahkan dinding potensial (sekitar 5 angstrom dari pusat massa molekul) secara otomatis di sekitar molekul. Default: False.')
-parser.add_argument('-mintemplist','--mintemplist',type=str,default='none',help='Isikan 4 bilangan dipisahkan dengan koma untuk mendefinisikan suhu untuk menginisiasi basic workers. Jika tidak tahu tidak perlu diisi.')
-parser.add_argument('-nworkers','--nworkers',type=str,default='AUTO',help='Jumlah worker yang digunakan. Default: AUTO. Pilihan: Bilangan kelipatan 4 (jumlah temperature untuk menginisiasi worker).')
-parser.add_argument('-maxitermult','--maxitermult',type=str,default='none',help='Jumlah pengali optimasi geometri per worker. Isikan suatu bilangan jika dibutuhkan.')
-parser.add_argument('-keepworker','--keepworker',type=str,default='False',help='Menyimpan file optimasi worker. Default: False.')
-parser.add_argument('-worker_randstart','--worker_randstart',type=str,default='True', help='Memulai worker secara acak. Default: True.')
-parser.add_argument('-up_atoms','--uphill_atoms',type=str,default='none',help='Hanya melakukan GOAT untuk atom tertentu saja. Misal, jika hanya atom 1-3, 5, dan 14, maka tuliskan dalam kurung kurawal angka 0:2, 4, 13.')
-parser.add_argument('-gfn_up','--gfn_uphill',type=str,default='GFNFF',help='Metode XTB yang digunakan untuk memvariasikan konformer. Default: GFNFF. Pilihan: GFN0XTB, GFN1XTB, GFN2XTB.')
-parser.add_argument('-align','--align',type=str,default='False',help='Membandingkan energi konformer dengan energi konformer terrendah. Default: False.')
-parser.add_argument('-en_diff','--en_diff',type=float,default=0.5,help='Perbedaan energi antar konformer dalam kcal/mol. Default: 0.5.')
-parser.add_argument('-max_en','--max_en',type=float,default=6.0,help='Energi maksimum konformer (kcal/mol) yang akan dicari. Default: 6.0.')
-parser.add_argument('-max_S','--max_entropy',type=str,default='False',help='Apakah ingin menjadikan nilai energi bebas untuk kriteria konvergensi GOAT? Default: False.')
-parser.add_argument('-conf_temp','--conf_temp',type=float,default=298.15,help='Suhu (Kelvin) yang digunakan dalam perhitungan energi bebas. Default: 298.15.')
-parser.add_argument('-min_delta_S','--min_delta_S',type=float,default=0.1, help='Perbedaan entropi (cal/mol/K) minimal untuk mendefinisikan kondisi konvergensi GOAT. Default: 0.1.')
-parser.add_argument('-conf_degen','--conf_degen',type=str,default='AUTO',help='Jumlah kondisi degenerasi konformer. Default: AUTO. Pilihan: Bilangan bulat, misalkan 2 atau berapapun. Bisa juga diisi sebagai: AUTO, AUTOMAX.')
-parser.add_argument('-free_heteroatoms','--free_heteroatoms',type=str,default='False',help='Merelaksasi semua atom selain H dan C. Default: False.')
-parser.add_argument('-free_nonh_atoms','--free_nonh_atoms',type=str,default='False',help='Merelaksasi semua atom non hidrogen. Default: False.')
-parser.add_argument('-free_fragments','--free_fragments',type=str,default='False',help='Merelaksasi antar fragmen molekul. Default: False.')
-parser.add_argument('-freeze_bonds','--freeze_bonds',type=str,default='True',help='Membekukan ikatan selama proses GOAT. Default: True.')
-parser.add_argument('-freeze_angles','--freeze_angles',type=str,default='False',help='Membekukan sudut ikatan selama proses GOAT. Default: False.')
-parser.add_argument('-freeze_cistrans','--freeze_cistrans',type=str,default='False',help='Membekukan isomer cis-trans selama proses GOAT. Default: False.')
-parser.add_argument('-freeze_amides','--freeze_amides',type=str,default='False',help='Membekukan gugus amida selama proses GOAT. Default: False.')
-parser.add_argument('-maxcoordnum','--maxcoordnum',type=str,default='none',help='Jumlah maksimal bilangan koordinasi dalam format LabelAtom1,BilanganKoordinasi1,LabelAtom2,BilanganKoordinasi2,dst. Default: none.')
-parser.add_argument('-max_topo_diff','--max_topo_diff',type=str,default='none',help='Jumlah maksimum perbedaan topologi jika diinginkan. Default: none.')
-# Input untuk simulasi MD sistem protein
-parser.add_argument('-protein','--protein',type=str,help='Struktur protein dalam format pdb')
-# Input untuk perkiraan jalur reaksi menggunakan xTB
-parser.add_argument('-nrun','--nrun',type=int,default=1,help='Jumlah banyaknya sampling path yang dilakukan. Default: 1.')
-parser.add_argument('-npoint','--npoint',type=int,default=25,help='Jumlah banyaknya titik untuk interpolasi jalur reaksi. Default: 25.')
-parser.add_argument('-anopt','--anopt',type=int,default=10,help='Jumlah maksimum step optimasi geometri yang dilakukan. Default: 10.')
-parser.add_argument('-kpush','--kpush',type=float,default=0.003,help='Faktor skala untuk variasi nilai RMSD. Default: 0.003 atomic unit.')
-parser.add_argument('-kpull','--kpull',type=float,default=-0.015,help='Tetapan pegas untuk menarik posisi atom. Default: -0.015 atomic unit.')
-parser.add_argument('-ppull','--ppull',type=float,default=0.05,help='Kekuatan tarikan pegas teroptimasi. Default: 0.05 atomic unit.')
-parser.add_argument('-alp','--alp',type=float,default=1.2,help='Lebar potensial Gaussian dalam satuan Angstrom. Default: 1.2 Angstrom.')
-# Scanning geometri menggunkaan xTB standalone
-parser.add_argument('-dist','--distance',type=str,default='None',help='Jarak antara dua buah atom dalam format: Serial1,Serial2,Jarak. Contoh: 4,1,1.5.')
-parser.add_argument('-ang','--angle',type=str,default='None',help='Sudut antara tiga buah atom dalam format: Serial1,Serial2,Serial3,Sudut. Contoh: 4,1,3,180.')
-parser.add_argument('-dih','--dihedral',type=str, default='None',help='Sudut dihedral antara empat buah atom dalam format: Serial1,Serial2,Serial4,Dihedral. Contoh: 4,1,3,2,120.')
-parser.add_argument('-scanmode','--scanmode',type=str,default='None',help='Mode scan geometri yang diinginkan. Pilihan: concerted, sequential.')
-parser.add_argument('-scan','--scan',type=str,default='None',help='Rentang Scanning dalam format: Titik1,Titik2,JumlahTitik. Contoh:2.5,1.0,100.')
-# Konstrain dan Fixing Atom pada Program XTB Standalone
-parser.add_argument('-fixatm','--fixedatoms',type=str,default='None',help='Label atom-atom yang dibuat fix.')
-parser.add_argument('-fixele','--fixedelements',type=str,default='None',help='Simbol unsur atom yang dibuat fix.')
-# Input untuk perhitungan NEB
-parser.add_argument('-produk','--produk',type=str,help='Struktur produk yang digunakan dalam interpolasi NEB dalam format koordinat Cartesian.')
-parser.add_argument('-trans','--transitionstate',default='None',type=str,help='Struktur perkiraan keadaan transisi yang digunakan dalam format koordinat Cartesian.')
-# Input untuk IRC
-parser.add_argument('-irciter','--irciter',type=int,default=20,help='Iterasi maksimum IRC Orca.')
-parser.add_argument('-printlevel','--printlevel',type=str,default='1',help='Print level dalam IRC Orca. Default=1')
-parser.add_argument('-inithess','--inithess',type=str,default='Read',help='Cara menginisiasi Hessian. Default: Read.')
-parser.add_argument('-grid','--grid',type=int,default=2,help='Ukuran grid dalam integrasi Orca.')
-parser.add_argument('-finalgrid','--finalgrid',type=int,default=4,help='Ukuran final grid dalam integrasi Orca.')
+        parser = argparse.ArgumentParser(description='Computational Molecular & Material Design Interface')
+        # Geometry input file, without this, your calculation won't proceed.
+        parser.add_argument('-i','--input',type=str,default='geom.xyz',help='Geometry input in Cartesian coordinate or SMILES format.')
+        parser.add_argument('-cons','--constraints',type=str,default='None',help='Constraints to freeze the bonds, angles, and  dihedral.')
+        # Charge and spin multiplicity of the molecule.
+        parser.add_argument('-c','--charge',type=int,default=0, help='Net charge of molecule/material.')
+        parser.add_argument('-mult','--mult',type=int,default=1, help='Spin multiplicity of molecule/material')
+        # Inputs about the software, type of job, and computational methods.
+        parser.add_argument('-s','--software',type=str,default='orca',help='Software to be utilized. Options: orca, dcdftb, gromacs')
+        parser.add_argument('-j','--job',type=str,default='sp',help='Type of jobs to be performed. Options: sp, opt, freq, md, mtd, td, dock.')
+        parser.add_argument('-m','--method',type=str,default='XTB2',help='Calculation methods (Level of theory). Options: XTB, XTB2, DFTB, DFTB2, DFTB3-diag, etc.')
+        # Inputs about the frequency calculations in Orca.
+        parser.add_argument('-sfreq','--scalefreq',type=float,default=1, help='Scaling factor in frequency calculations.')
+        # DCDFTBMD related inputs
+        parser.add_argument('-disp','--dispersion',type=str,default='None', help='Dispersion corrections. Options: None, D3, D3BJ, D3H5, etc.')
+        parser.add_argument('-para','--parapath',type=str,default='/Users/adit/opt/dftbplus/external/slakos/origin/3ob-3-1',help='Path to the DFTB parameter set.')
+        parser.add_argument('-iter','--iter',type=int,default=9999, help='Number of maximum iterations in geometry optimization, SCF, or SCC.')
+        parser.add_argument('-ens','--ensemble',type=str,default='NVE', help='Ensemble to be used in molecular dynamics simulations. Options: NVE, NVT, and NPT.')
+        parser.add_argument('-tstat','--thermostat',type=str,default='andersen', help='Thermostat to be used in NVT ensemble. Options: andersen,berendsen,and nose')
+        parser.add_argument('-t','--temp', type=str, default='298.15',help='Temperature used for frequency calculations and MD simulations in Kelvin.')
+        parser.add_argument('-dt','--deltat',type=float, default=1.0, help='Integration time step for molecular dynamics simulations in femtoseconds.')
+        parser.add_argument('-mdprint','--mdprint',type=int,default=10, help='Print the structure every N MD steps. Default=10.')
+        parser.add_argument('-rest','--restart',type=str,default='false',help='Restart the MD simulation?')
+        parser.add_argument('-nvtdir','--nvtdir',type=str,default='../NVT')
+        parser.add_argument('-ns','--nstep', type=int, default=50000,help='Number of MD simulation steps.')
+        parser.add_argument('-np','--nproc',type=int,default=1, help='Number of CPUs to use')
+        # PBC condition options
+        parser.add_argument('-a1','--a1',type=float, default=0, help='length of vector a1')
+
+        parser.add_argument('-a2','--a2',type=float, default=0, help='length of vector a2')
+        parser.add_argument('-a3','--a3',type=float, default=0, help='length of vector a3')
+        parser.add_argument('-b1','--b1',type=float, default=0, help='length of vector b1')
+        parser.add_argument('-b2','--b2',type=float, default=0, help='length of vector b2')
+        parser.add_argument('-b3','--b3',type=float, default=0, help='length of vector b3')
+        parser.add_argument('-c1','--c1',type=float, default=0, help='length of vector c1')
+        parser.add_argument('-c2','--c2',type=float, default=0, help='length of vector c2')
+        parser.add_argument('-c3','--c3',type=float, default=0, help='length of vector c3')
+        # DFTB+ specific inputs
+        parser.add_argument('-hcorr','--hcorr',type=str, default='hdamp',help='Hydrogen-bond correction. Default: hdamp. Options: H5.')
+        # Solution-system setup inputs
+        parser.add_argument('-mt', '--solute', dest='solute', type=str, help='Solute molecule filename in .xyz format, written without extension.')
+        parser.add_argument('--terlarut', dest='solute', help=argparse.SUPPRESS)
+        parser.add_argument('-ct', '--solute_charge', dest='solute_charge', type=str, help='Net charge of the solute molecule.',default=0)
+        parser.add_argument('--c_terlarut', dest='solute_charge', help=argparse.SUPPRESS)
+        parser.add_argument('-pt', '--solute_percent', dest='solute_percent', type=str, default=50, help='Solute mass percentage. Separate multiple solutes with commas.')
+        parser.add_argument('--persen_terlarut', dest='solute_percent', help=argparse.SUPPRESS)
+        parser.add_argument('-pp', '--solvent_percent', dest='solvent_percent', type=str, default=50, help='Solvent mass percentage. Default: 50')
+        parser.add_argument('--persen_pelarut', dest='solvent_percent', help=argparse.SUPPRESS)
+        parser.add_argument('-l', '--box_padding', dest='box_padding', type=float, default=5, help='Additional cube-edge length in angstrom to avoid bad contacts. Default: 10.0.')
+        parser.add_argument('--lapang', dest='box_padding', help=argparse.SUPPRESS)
+        parser.add_argument('-rc','--rcol',type=float,default=0, help='Additional Coulombic radius for PME calculation')
+        parser.add_argument('-gen','--generate_dftbinp',type=str,default='false',help='Convert to XYZ coordinate format?')
+        parser.add_argument('-mp', '--solvent_molecule', dest='solvent_molecule', type=str, help='Solvent molecule filename in .xyz format, written without extension.')
+        parser.add_argument('--pelarut', dest='solvent_molecule', help=argparse.SUPPRESS)
+        parser.add_argument('-nequil','--nequil',type=int, default=50000, help='Number of equilibration steps.')
+        parser.add_argument('-nnpt','--nnpt',type=int, default=50000, help='Number of NPT equilibration steps.')
+        parser.add_argument('-comp','--compress',type=float, default=4.5e-6, help='Compressibility value. Default=4.5e-6.')
+        parser.add_argument('-nprod','--nprod',type=int, default=400000, help='Number of production steps.')
+        parser.add_argument('-prod', '--production', type=str, default='None', help='Ensemble used for the production run. Options: nve, npt, nvt.')
+        parser.add_argument('-cp', '--solvent_charge', dest='solvent_charge', type=int, default=0, help='Net charge of the solvent molecule')
+        parser.add_argument('--c_pelarut', dest='solvent_charge', help=argparse.SUPPRESS)
+        parser.add_argument('-ctype','--charge_type',type=str, default='gas', help='Charge type used for charge parameterization.')
+        parser.add_argument('-Nump','--max_solvent', dest='max_solvent', type=int, default=100, help='Maximum number of solvent molecules in the solution system. Default = 100.')
+        parser.add_argument('--NumPelarut', dest='max_solvent', help=argparse.SUPPRESS)
+        parser.add_argument('-cat','--cation',type=str, default='none',help='Cation used to neutralize the solution-system charge.')
+        parser.add_argument('-p', '--pressure', default=1.0, type=float, help='Pressure in bar')
+        parser.add_argument('--packmol', type=str, default='/Users/adit/opt/packmol/packmol')
+        # MD restart options
+        parser.add_argument('-traj','--traject',type=str, default='../NVT/traject',help='Trajectory file from the previous simulation')
+        parser.add_argument('-vel','--velocity',type=str, default='../NVT/velocity',help='Atomic velocity file from the previous simulation')
+        parser.add_argument('-inp','--dftbinp',type=str, default='../NVT/dftb.inp',help='dftb.inp file from the previous simulation.')
+
+        # Virtual potential wall options
+        parser.add_argument('-soft','--soft',type=str,default='false',help='Use a potential wall? Options: true, false.')
+        parser.add_argument('-softtype','--softtype',type=str,default='SPHERE',help='Potential wall type to use. See the DCDFTBMD manual for details.')
+        parser.add_argument('-softrange','--softrange',type=float,default=10,help='Potential wall size. Default = 10 angstrom')
+        parser.add_argument('-softcenter','--softcenter',type=str,default='COM',help='Potential wall coordinate-center type. Default = COM')
+        parser.add_argument('-metarest','--metarest',type=str,default='false',help='Restart the metadynamics simulation? Options: true, false.')
+        parser.add_argument('-metafreq','--metafreq',type=int,default=100, help='Add the Gaussian potential every N steps?')
+        parser.add_argument('-metaheight','--metaheight',type=float,default=3.0e-3,help='Gaussian potential height in Hartree. Default = 3.0e-3')
+        parser.add_argument('-cv','--cvtype',type=str,default='coordnum',help='Collective variable (CV) to use. Options: coordnum, distance, angle, dihedral, distancediff, distanceadd, meandistance, pointplanedistance.')
+        parser.add_argument('-metawidth','--metawidth',type=float,default=0.1,help='Gaussian potential width in the same unit as the CV. Default = 0.1')
+        parser.add_argument('-pow1','--pow1',type=float,default=6,help='First exponent in the rational coordination-number definition. Default = 6')
+        parser.add_argument('-pow2','--pow2',type=float,default=12,help='Second exponent in the rational coordination-number definition. Default = 12')
+        parser.add_argument('-rcut','--rcut',type=float,default=1.6,help='Cutoff distance for the coordination-number definition in angstrom. Default = 1.6')
+        parser.add_argument('-fesstart','--fesstart',type=float,default=0, help='Minimum CV value. Default = 0.')
+        parser.add_argument('-fesend','--fesend',type=float,default=1, help='Maximum CV value. Default = 1.')
+        parser.add_argument('-fesbin','--fesbin',type=float,default=0.01,help='CV interval. Default = 0.01')
+        parser.add_argument('-ag1','--ag1',type=str,help='First atom group in a CV.')
+        parser.add_argument('-ag2','--ag2',type=str,help='Second atom group in a CV.')
+        parser.add_argument('-ag3','--ag3',type=str,help='Third atom group in a CV.')
+        parser.add_argument('-ag4','--ag4',type=str,help='Fourth atom group in a CV.')
+        # DC setup inputs
+        parser.add_argument('-bufrad','--bufrad',type=float,default=3.0,help='Buffer radius used in a subsystem. Default: 3.0')
+        parser.add_argument('-delta','--delta',type=float,default=3.0,help='Virtual cube edge length used to split subsystems. Default: 3.0')
+        parser.add_argument('-opttype','--opttype',type=str,default='bfgs', help='Geometry optimization algorithm for DFTBUP or DCDFTBMD. Default: bfgs. Options: sd, cg, qm, fire.')
+        parser.add_argument('-freqtype','--freqtype',type=int,default=1, help='Vibrational frequency calculation type: analytic (1) or numeric (2). Default: 1; option: 2.')
+        parser.add_argument('-econv','--econv',type=float,default=1e-6, help='Energy convergence threshold.')
+        parser.add_argument('-dconv','--dconv',type=float,default=1e-6, help='Gradient convergence threshold.')
+        # Docking preparation inputs
+        parser.add_argument('-ligname','--ligname',type=str,help='Ligand name whose structure should be extracted')
+        parser.add_argument('-ligand','--ligand',type=str,help='Ligand file in .mol2 format. Use .xyz if the ligand is not a native ligand.')
+        parser.add_argument('-dockrange','--dockrange',type=float,default=10,help='Radius around the native ligand treated as the active site.')
+        parser.add_argument('-chargetype','--chargetype',type=str,default='qtpie',help='Partial charge type for the ligand. Options: qtpie, gasteiger, eem, eem2015ba, eem2015bm, eem2015bn, eem2015ha, eem2015hm, eem2015hn, eqeq, mmff94, and qeq.')
+        parser.add_argument('-calcrmsd','--calcrmsd',type=str,default='no',help='Calculate RMSD during docking?')
+        parser.add_argument('-nlig','--nligands',type=int,help='Number of ligands to dock.')
+        # Implicit solvent model
+        parser.add_argument('-solvent','--solvent',type=str,default='none',help='Solvent used in the calculation.')
+        parser.add_argument('-solvtype','--solvtype',type=str,default='CPCM', help='Implicit solvent model to use. Options: CPCM, CPCMC, and GBSA.')
+        parser.add_argument('-cpcmsurf','--cpcmsurface',type=str,default='VDW',help='Point-charge scheme model for implicit solvent modeling. Options: VDW and SES.')
+        parser.add_argument('-draco','--draco',type=bool,default=False,help='Use the DRACO model? Default: False.')
+        parser.add_argument('-draco_c','--draco_charges',type=str,default='eeq',help='Charge type for the DRACO model. Default: eeq; alternative: ceh.')
+        # Input for the solvator module in Orca6
+        parser.add_argument('-solvator','--solvator',type=bool,default=False, help='Use explicit solvent? Default: False.')
+        parser.add_argument('-nsolv','--nsolv',type=int,default=5, help='Number of solvent molecules used in the explicit solvent model. Default: 5.')
+        parser.add_argument('-solventfile','--solventfile',type=str,default='none',help='Solvent file to use when the solvent is not available in the ALPB model.')
+        parser.add_argument('-solvprint','--solvprint',type=str,default='NORMAL',help='Solvator output detail level. Default: NORMAL; options: LOW, HIGH.')
+        parser.add_argument('-randomsolv','--randomsolv',type=str, default='True', help='Place solvent molecules randomly? Default: False.')
+        parser.add_argument('-fixsolute','--fixsolute',type=str, default='True',help='Keep the solute position fixed during solvation? Default: True.')
+        parser.add_argument('-use_eeq','--use_eeq',type=str, default='True', help='Use the EEQ charge model in the stochastic model? Default: True.')
+        parser.add_argument('-droplet','--droplet',type=str,default='False',help='Build a droplet model? Default: False.')
+        parser.add_argument('-r_droplet','--droplet_radius',type=float,default=8.0, help='Droplet radius in angstrom. Default: 10.0.')
+        # DOCKER module in Orca 6
+        parser.add_argument('-guest','--guest',type=str, default='none',help='File for docking with Orca.')
+        parser.add_argument('-guestcharge','--guestcharge',type=int, default=0,help='Charge of the ligand or guest molecule to dock. Default: 0.')
+        parser.add_argument('-docklevel','--docklevel',type=str,default='NORMAL', help='Docking accuracy level. Default: NORMAL. Options: SCREENING, COMPLETE.')
+        parser.add_argument('-nrepeatguest','--nrepeatguest',type=int,default=1, help='Number of ligands included in docking. Default: 1.')
+        parser.add_argument('-cumulativeguest','--cumulativeguest',type=str,default='False',help='Update the ligand file used for docking. Default: False.')
+        parser.add_argument('-fixhost','--fixhost',type=str,default='False', help='Do not optimize the host structure? Default: False.')
+        parser.add_argument('-evpes','--evpes',type=str,default='GFNFF',help='Method used for docking. Default: GFNFF. Options: GFNFF, GFN0XTB, GFN1XTB, GFN2XTB.')
+        parser.add_argument('-nopt','--nopt',type=int,default=10,help='Number of structures to optimize after docking. Default: 10.')
+        parser.add_argument('-no_opt','--no_opt',type=str,default='False',help='Skip optimization after docking. Default: False.')
+        # GOAT module related in Orca 6
+        parser.add_argument('-goat_iter','--goat_iter',type=int, default=128, help='Maximum GOAT iterations. Default: 128.')
+        parser.add_argument('-goat_opt_iter','--goat_opt_iter',type=int,default=256,help='Maximum geometry optimizations per GOAT iteration. Default: 256.')
+        parser.add_argument('-skip_initopt','--skip_initopt',type=str,default='False', help='Skip geometry optimization before GOAT. Default: False.')
+        parser.add_argument('-randomseed','--randomseed',type=str,default='True',help='Use random-number sampling in GOAT? Default: True.')
+        parser.add_argument('-readensemble','--readensemble',type=str,default='none',help='Conformer ensemble file, if available, in GOAT output format.')
+        parser.add_argument('-autowall','--autowall',type=str,default='False',help='Automatically add a potential wall about 5 angstrom from the molecular center of mass. Default: False.')
+        parser.add_argument('-mintemplist','--mintemplist',type=str,default='none',help='Enter four comma-separated numbers that define temperatures for initializing basic workers. Leave empty if unknown.')
+        parser.add_argument('-nworkers','--nworkers',type=str,default='AUTO',help='Number of workers to use. Default: AUTO. Options: multiples of 4 based on initialization temperatures.')
+        parser.add_argument('-maxitermult','--maxitermult',type=str,default='none',help='Geometry-optimization multiplier per worker. Enter a number if needed.')
+        parser.add_argument('-keepworker','--keepworker',type=str,default='False',help='Keep worker optimization files. Default: False.')
+        parser.add_argument('-worker_randstart','--worker_randstart',type=str,default='True', help='Start workers randomly. Default: True.')
+        parser.add_argument('-up_atoms','--uphill_atoms',type=str,default='none',help='Run GOAT only for selected atoms. For atoms 1-3, 5, and 14, enter zero-based indices 0:2, 4, 13 in braces.')
+        parser.add_argument('-gfn_up','--gfn_uphill',type=str,default='GFNFF',help='XTB method used to vary conformers. Default: GFNFF. Options: GFN0XTB, GFN1XTB, GFN2XTB.')
+        parser.add_argument('-align','--align',type=str,default='False',help='Compare conformer energies with the lowest conformer energy. Default: False.')
+        parser.add_argument('-en_diff','--en_diff',type=float,default=0.5,help='Energy difference between conformers in kcal/mol. Default: 0.5.')
+        parser.add_argument('-max_en','--max_en',type=float,default=6.0,help='Maximum conformer energy to search in kcal/mol. Default: 6.0.')
+        parser.add_argument('-max_S','--max_entropy',type=str,default='False',help='Use free energy as the GOAT convergence criterion? Default: False.')
+        parser.add_argument('-conf_temp','--conf_temp',type=float,default=298.15,help='Temperature in Kelvin used for free-energy calculations. Default: 298.15.')
+        parser.add_argument('-min_delta_S','--min_delta_S',type=float,default=0.1, help='Minimum entropy difference in cal/mol/K for GOAT convergence. Default: 0.1.')
+        parser.add_argument('-conf_degen','--conf_degen',type=str,default='AUTO',help='Number of conformer degeneracy states. Default: AUTO. Options: an integer such as 2, AUTO, or AUTOMAX.')
+        parser.add_argument('-free_heteroatoms','--free_heteroatoms',type=str,default='False',help='Relax all atoms except H and C. Default: False.')
+        parser.add_argument('-free_nonh_atoms','--free_nonh_atoms',type=str,default='False',help='Relax all non-hydrogen atoms. Default: False.')
+        parser.add_argument('-free_fragments','--free_fragments',type=str,default='False',help='Relax between molecular fragments. Default: False.')
+        parser.add_argument('-freeze_bonds','--freeze_bonds',type=str,default='True',help='Freeze bonds during GOAT. Default: True.')
+        parser.add_argument('-freeze_angles','--freeze_angles',type=str,default='False',help='Freeze bond angles during GOAT. Default: False.')
+        parser.add_argument('-freeze_cistrans','--freeze_cistrans',type=str,default='False',help='Freeze cis-trans isomers during GOAT. Default: False.')
+        parser.add_argument('-freeze_amides','--freeze_amides',type=str,default='False',help='Freeze amide groups during GOAT. Default: False.')
+        parser.add_argument('-maxcoordnum','--maxcoordnum',type=str,default='none',help='Maximum coordination numbers in the format AtomLabel1,CoordinationNumber1,AtomLabel2,CoordinationNumber2,etc. Default: none.')
+        parser.add_argument('-max_topo_diff','--max_topo_diff',type=str,default='none',help='Maximum topology difference, if desired. Default: none.')
+        # Protein MD simulation inputs
+        parser.add_argument('-protein','--protein',type=str,help='Protein structure in PDB format')
+        # Reaction-path estimation inputs using xTB
+        parser.add_argument('-nrun','--nrun',type=int,default=1,help='Number of path-sampling runs. Default: 1.')
+        parser.add_argument('-npoint','--npoint',type=int,default=25,help='Number of points for reaction-path interpolation. Default: 25.')
+        parser.add_argument('-anopt','--anopt',type=int,default=10,help='Maximum number of geometry optimization steps. Default: 10.')
+        parser.add_argument('-kpush','--kpush',type=float,default=0.003,help='Scale factor for RMSD variation. Default: 0.003 atomic unit.')
+        parser.add_argument('-kpull','--kpull',type=float,default=-0.015,help='Spring constant used to pull atomic positions. Default: -0.015 atomic unit.')
+        parser.add_argument('-ppull','--ppull',type=float,default=0.05,help='Optimized pulling spring strength. Default: 0.05 atomic unit.')
+        parser.add_argument('-alp','--alp',type=float,default=1.2,help='Gaussian potential width in angstrom. Default: 1.2 Angstrom.')
+        # Geometry scans using standalone xTB
+        parser.add_argument('-dist','--distance',type=str,default='None',help='Distance between two atoms in the format: Serial1,Serial2,Distance. Example: 4,1,1.5.')
+        parser.add_argument('-ang','--angle',type=str,default='None',help='Angle between three atoms in the format: Serial1,Serial2,Serial3,Angle. Example: 4,1,3,180.')
+        parser.add_argument('-dih','--dihedral',type=str, default='None',help='Dihedral angle between four atoms in the format: Serial1,Serial2,Serial4,Dihedral. Example: 4,1,3,2,120.')
+        parser.add_argument('-scanmode','--scanmode',type=str,default='None',help='Geometry scan mode. Options: concerted, sequential.')
+        parser.add_argument('-scan','--scan',type=str,default='None',help='Scan range in the format: Point1,Point2,NumberOfPoints. Example: 2.5,1.0,100.')
+        # Konstrain and Fixing Atom pada Program XTB Standalone
+        parser.add_argument('-fixatm','--fixedatoms',type=str,default='None',help='Atom labels to fix.')
+        parser.add_argument('-fixele','--fixedelements',type=str,default='None',help='Element symbols to fix.')
+        # NEB calculation inputs
+        parser.add_argument('-produk','--produk',type=str,help='Product structure used for NEB interpolation in Cartesian coordinates.')
+        parser.add_argument('-trans','--transitionstate',default='None',type=str,help='Estimated transition-state structure in Cartesian coordinates.')
+        # IRC inputs
+        parser.add_argument('-irciter','--irciter',type=int,default=20,help='Maximum Orca IRC iterations.')
+        parser.add_argument('-printlevel','--printlevel',type=str,default='1',help='Print level in Orca IRC. Default=1')
+        parser.add_argument('-inithess','--inithess',type=str,default='Read',help='Hessian initialization mode. Default: Read.')
+        parser.add_argument('-grid','--grid',type=int,default=2,help='Grid size for Orca integration.')
+        parser.add_argument('-finalgrid','--finalgrid',type=int,default=4,help='Final grid size for Orca integration.')
 
 
-# Input untuk perhitungan bergantung waktu
-parser.add_argument('-nr','--nroots',type=int,default=5,help='Jumlah orbital aktif yang diperhitungkan dalam perhitungan bergantung waktu.')
-parser.add_argument('-tda','--tda',type=str,default='false',help='Apakah akan digunakan pendekatan Tamm-Dancoff. Default = false.')
-# Input untuk perhitungan TD-DFTB
-parser.add_argument('-ts','--targetstate',type=int,default=0, help='Target orbital transisi yang dituju.')
-parser.add_argument('-multtrans','--multtrans',type=int,default=1, help='Multiplisitas spin transisi elektronik.')
-parser.add_argument('-ocsstr','--ocsstr',type=str,default='true', help='Menghitung osscilator strength dan momen dipol transisi elektronik.')
-parser.add_argument('-wt','--writetrans',type=str,default='true', help='Menulis informasi detail mengenai transisi elektronik yang terjadi.')
-parser.add_argument('-lc','--longrange',type=str,default='false', help='Apakah akan dilakukan koreksi interaksi jarak jauh.')
-# Input untuk metode multiskala
-parser.add_argument('-qmatoms','--qmatoms',type=str,default='None',help='Indeks dari atom-atom di lapisan QM. Indeks dimulai dari nol.')
-parser.add_argument('-activeatoms','--activeatoms',type=str,default='1:-1',help='Indeks atom aktif yang digunakan untuk perhitungan.')
-parser.add_argument('-hessfile','--hessfile',type=str,default='None',help='File Hessian hasil optimasi geometri atau berbagai perhitungan sebelumnya.')
-parser.add_argument('-tc','--totalcharge',type=int,default=0,help='Muatan total molekul.')
-parser.add_argument('-tmult','--totalmult',type=int,default=1,help='Multiplisitas spin total molekul.')
-parser.add_argument('-qm2method','--qm2method',type=str,default='None',help='Custom method untuk lapisan QM2')
-parser.add_argument('-qm2basis','--qm2basis',type=str,default='None',help='Custom himpunan basis untuk lapisan QM2')
-# Informasi input padatan
-parser.add_argument('-kpts','--kpts',type=str,default='1x1x1',help='Informasi K-points yang digunakan. Ditulis sebagai: 1x1x1, 2x2x2, dsb.')
-# Input terkait perhitungan Atom in Molecules
-parser.add_argument('-aim','--aim',type=str, default='false',help='Apakah akan dilakukan perhitungan AIM untuk interaksi non-kovalen?')
-# Input terkait penggunaan Quantum-Espresso
-parser.add_argument('-mode','--mode',type=str,default='from_scratch',help='Mode perhiungan dalam software Quantum-Espresso. Default: from_scratch. Pilihan: from_scratch, restart. ')
-parser.add_argument('-pseudo','--pseudo',type=str,default='/home/adit/opt/qe-7.0/pseudo',help='Folder tempat menyimpan file pseudo potential.')
-parser.add_argument('-outdir','--outdir',type=str,default='./out',help='Folder tempat menyimpan output.')
-parser.add_argument('-unit','--unit',type=str,default='angstrom',help='Satuan yang digunakan dalam mendefinisikan parameter sel dan posisi atom. Default: angstrom. Pilihan: angstrom, bohr')
-parser.add_argument('-bravais','--bravais',type=int,default=0,help='Indeks Bravais yang diperlukan untuk mengidentifikasi kristal pada software Quantum-Espresso.')
-parser.add_argument('-ecutwfc','--ecutwfc',type=float,default=60.0,help='Cutoff energi kinetik untuk fungsi gelombang dalam satuan Ry. Default: 60.0 Ry.')
-parser.add_argument('-ecutrho','--ecutrho',type=float,default=720.0,help='Cutoff energi kinetikr untuk rapat muatan dan potensial. Default: 720.0 Ry.')
-parser.add_argument('-mix','--mixing_beta',type=float,default=0.7,help='Koefisien mixing untuk self-consistency.')
-parser.add_argument('-conv_thr','--conv_thr',type=float,default=1e-8,help='Batas nilai konvergensi.')
-parser.add_argument('-dftfunc','--dftfunc',type=str,default='pbe',help='Fungsional DFT yang digunakan. Default: pbe')
-parser.add_argument('-extpseudo','--extpseudo',type=str,default='UPF',help='Ekstensi dari file pseudopotensial. Default: UPF.')
-parser.add_argument('-optalgo','--optalgo',type=str,default='bfgs',help='Algoritma untuk optimasi geometri. Default: bfgs. Pilihan: damp, fire, verlet, langevin, langevin-smc, beeman.')
-parser.add_argument('-cpress','--cellpress',type=float,default=0.0,help='Tekanan sel dalam satuan kilobar yang digunakan dalam Quantum-Espresso. Default:0.0.')
-parser.add_argument('-press_conv','--press_conv_thr',type=float,default=0.5,help='Kriteria konvergensi untuk tekanan sel. Default=0.5 kbar.')
-parser.add_argument('-nband','--nband',type=int,default=8,help='Jumlah tingkat energi yang ingin diplot dalam DOS.')
-parser.add_argument('-occ','--occ',type=str,default='tetrahedra',help='Metode smearing yang digunakan. Default: tetrahedra. Pilihan: smearing, tetrahedra_lin, tetrahedra_opt, fixed, from_input.')
-parser.add_argument("-q","--queue",type=str,default="true",help="Apakah akan menggunakan sistem antrian atau tidak. Default: true")
+        # Time-dependent calculation inputs
+        parser.add_argument('-nr','--nroots',type=int,default=5,help='Number of active orbitals in the time-dependent calculation.')
+        parser.add_argument('-tda','--tda',type=str,default='false',help='Use the Tamm-Dancoff approximation? Default = false.')
+        # TD-DFTB calculation inputs
+        parser.add_argument('-ts','--targetstate',type=int,default=0, help='Target transition orbital.')
+        parser.add_argument('-multtrans','--multtrans',type=int,default=1, help='Spin multiplicity of the electronic transition.')
+        parser.add_argument('-ocsstr','--ocsstr',type=str,default='true', help='Calculate oscillator strength and electronic transition dipole moments.')
+        parser.add_argument('-wt','--writetrans',type=str,default='true', help='Write detailed information about electronic transitions.')
+        parser.add_argument('-lc','--longrange',type=str,default='false', help='Apply long-range interaction correction?')
+        # Multiscale-method inputs
+        parser.add_argument('-qmatoms','--qmatoms',type=str,default='None',help='Indices of atoms in the QM layer. Indices start from zero.')
+        parser.add_argument('-activeatoms','--activeatoms',type=str,default='1:-1',help='Active atom indices used for the calculation.')
+        parser.add_argument('-hessfile','--hessfile',type=str,default='None',help='Hessian file from geometry optimization or previous calculations.')
+        parser.add_argument('-tc','--totalcharge',type=int,default=0,help='Total molecular charge.')
+        parser.add_argument('-tmult','--totalmult',type=int,default=1,help='Total molecular spin multiplicity.')
+        parser.add_argument('-qm2method','--qm2method',type=str,default='None',help='Custom method for the QM2 layer')
+        parser.add_argument('-qm2basis','--qm2basis',type=str,default='None',help='Custom basis set for the QM2 layer')
+        # Solid-state input information
+        parser.add_argument('-kpts','--kpts',type=str,default='1x1x1',help='K-point information to use, written as 1x1x1, 2x2x2, etc.')
+        # Atom-in-molecules calculation inputs
+        parser.add_argument('-aim','--aim',type=str, default='false',help='Run AIM calculation for non-covalent interactions?')
+        # Input terkait penggunaan Quantum-Espresso
+        parser.add_argument('-mode','--mode',type=str,default='from_scratch',help='Calculation mode in Quantum Espresso. Default: from_scratch. Options: from_scratch, restart. ')
+        parser.add_argument('-pseudo','--pseudo',type=str,default='/home/adit/opt/qe-7.0/pseudo',help='Folder containing pseudopotential files.')
+        parser.add_argument('-outdir','--outdir',type=str,default='./out',help='Output folder.')
+        parser.add_argument('-unit','--unit',type=str,default='angstrom',help='Unit used for cell parameters and atomic positions. Default: angstrom. Options: angstrom, bohr')
+        parser.add_argument('-bravais','--bravais',type=int,default=0,help='Bravais index used to identify the crystal in Quantum Espresso.')
+        parser.add_argument('-ecutwfc','--ecutwfc',type=float,default=60.0,help='Kinetic-energy cutoff for wavefunctions in Ry. Default: 60.0 Ry.')
+        parser.add_argument('-ecutrho','--ecutrho',type=float,default=720.0,help='Kinetic-energy cutoff for charge density and potential in Ry. Default: 720.0 Ry.')
+        parser.add_argument('-mix','--mixing_beta',type=float,default=0.7,help='Mixing coefficient for self-consistency.')
+        parser.add_argument('-conv_thr','--conv_thr',type=float,default=1e-8,help='Convergence threshold.')
+        parser.add_argument('-dftfunc','--dftfunc',type=str,default='pbe',help='DFT functional to use. Default: pbe')
+        parser.add_argument('-extpseudo','--extpseudo',type=str,default='UPF',help='Pseudopotential file extension. Default: UPF.')
+        parser.add_argument('-optalgo','--optalgo',type=str,default='bfgs',help='Geometry optimization algorithm. Default: bfgs. Options: damp, fire, verlet, langevin, langevin-smc, beeman.')
+        parser.add_argument('-cpress','--cellpress',type=float,default=0.0,help='Cell pressure in kilobar used in Quantum Espresso. Default: 0.0.')
+        parser.add_argument('-press_conv','--press_conv_thr',type=float,default=0.5,help='Convergence criterion for cell pressure. Default=0.5 kbar.')
+        parser.add_argument('-nband','--nband',type=int,default=8,help='Number of energy levels to plot in the DOS.')
+        parser.add_argument('-occ','--occ',type=str,default='tetrahedra',help='Smearing method to use. Default: tetrahedra. Options: smearing, tetrahedra_lin, tetrahedra_opt, fixed, from_input.')
+        parser.add_argument("-q","--queue",type=str,default="true",help="Use the queue system? Default: true")
 
-opt=parser.parse_args(sys.argv[1:])
+        opt = parser.parse_args(argv)
 
-# Menggunakan molekul dengan format smiles
-if ('.xyz' or '.pdb' or 'POSCAR' or '.vasp' or '.poscar') in opt.input:
-    geom = opt.input
-elif '.mol2' in opt.input:
-    if opt.queue == "true":
-        with open('run_babel.sh','w') as fout:
-            print("""#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --time=168:0:0
-export OMP_NUM_THREADS={}
-cd $PWD
-obabel {} -O geom.xyz""".format(opt.nproc,opt.input),file=fout)
-        os.system('sbatch run_babel.sh')
-    else:
-        with open('run_babel.sh','w') as fout:
-            print("""#!/bin/bash
-export OMP_NUM_THREADS={}
-cd $PWD
-obabel {} -O geom.xyz""".format(opt.nproc,opt.input),file=fout)
-        os.system("chmod +x run_babel.sh")
-        os.system('./run_babel.sh')
-    geom = 'geom.xyz'
-elif ('.mol2' not in opt.input and '.xyz' not in opt.input and '.pdb' not in opt.input and '.vasp' not in opt.input and '.poscar' not in opt.input and 'POSCAR' not in opt.input and '.gen' not in opt.input):
-    os.system("echo '{}' > geom.smi".format(opt.input))
-    if opt.queue == "true":
-        with open('run_babel.sh','w') as fout:
-            print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    obabel geom.smi -O geom.xyz --gen3d""".format(opt.nproc),file=fout)
-        os.system('sbatch run_babel.sh')
-    else:
-        with open('run_babel.sh','w') as fout:
-            print("""#!/bin/bash
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    obabel geom.smi -O geom.xyz --gen3d""".format(opt.nproc),file=fout)
-        os.system("chmod +x run_babel.sh")
-        os.system('./run_babel.sh')
-    while not os.path.exists('geom.xyz'):
-        time.sleep(3)
-    geom = 'geom.xyz'
-### ORCA
-if opt.software == 'orca':
-    orca(opt.job,opt.method,opt.nproc,geom,opt.charge,opt.mult,opt.scalefreq,opt.temp,opt.pressure,opt.nroots,opt.tda,opt.solvent,opt.constraints,opt.qmatoms,opt.totalcharge,opt.totalmult,opt.qm2method,opt.qm2basis,opt.activeatoms,opt.hessfile,opt.dispersion,opt.aim,opt.produk,opt.transitionstate,opt.irciter,opt.printlevel, opt.inithess,opt.grid, opt.finalgrid,opt.iter,opt.solvtype,opt.cpcmsurface,opt.draco,opt.draco_charges,opt.solvator,opt.nsolv,opt.solventfile,opt.solvprint,opt.randomsolv,opt.fixsolute,opt.use_eeq,opt.droplet,opt.droplet_radius,opt.guest,opt.guestcharge,opt.docklevel,opt.nrepeatguest,opt.cumulativeguest,opt.fixhost,opt.evpes,opt.nopt,opt.no_opt,opt.goat_iter,opt.goat_opt_iter,opt.skip_initopt,opt.randomseed,opt.readensemble,opt.autowall,opt.mintemplist,opt.nworkers,opt.maxitermult,opt.keepworker,opt.worker_randstart,opt.uphill_atoms,opt.gfn_uphill,opt.align,opt.en_diff,opt.max_en,opt.max_entropy,opt.conf_temp,opt.min_delta_S,opt.conf_degen,opt.free_heteroatoms,opt.free_nonh_atoms,opt.free_fragments,opt.freeze_bonds,opt.freeze_angles,opt.freeze_cistrans,opt.freeze_amides,opt.maxcoordnum,opt.max_topo_diff)
+        # Use molecules supplied as SMILES when no coordinate-file extension is present
+        coordinate_extensions = ('.xyz', '.pdb', 'POSCAR', '.vasp', '.poscar', '.gen')
+        if any(ext in opt.input for ext in coordinate_extensions):
+            geom = opt.input
+        elif '.mol2' in opt.input:
+            if opt.queue == "true":
+                with open('run_babel.sh','w') as fout:
+                    print("""#!/bin/bash
+        #SBATCH --nodes=1
+        #SBATCH --ntasks=1
+        #SBATCH --cpus-per-task=1
+        #SBATCH --time=168:0:0
+        export OMP_NUM_THREADS={}
+        cd $PWD
+        obabel {} -O geom.xyz""".format(opt.nproc,opt.input),file=fout)
+                os.system('sbatch run_babel.sh')
+            else:
+                with open('run_babel.sh','w') as fout:
+                    print("""#!/bin/bash
+        export OMP_NUM_THREADS={}
+        cd $PWD
+        obabel {} -O geom.xyz""".format(opt.nproc,opt.input),file=fout)
+                os.system("chmod +x run_babel.sh")
+                os.system('./run_babel.sh')
+            geom = 'geom.xyz'
+        elif ('.mol2' not in opt.input and '.xyz' not in opt.input and '.pdb' not in opt.input and '.vasp' not in opt.input and '.poscar' not in opt.input and 'POSCAR' not in opt.input and '.gen' not in opt.input):
+            os.system("echo '{}' > geom.smi".format(opt.input))
+            if opt.queue == "true":
+                with open('run_babel.sh','w') as fout:
+                    print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            obabel geom.smi -O geom.xyz --gen3d""".format(opt.nproc),file=fout)
+                os.system('sbatch run_babel.sh')
+            else:
+                with open('run_babel.sh','w') as fout:
+                    print("""#!/bin/bash
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            obabel geom.smi -O geom.xyz --gen3d""".format(opt.nproc),file=fout)
+                os.system("chmod +x run_babel.sh")
+                os.system('./run_babel.sh')
+            while not os.path.exists('geom.xyz'):
+                time.sleep(3)
+            geom = 'geom.xyz'
+        ### ORCA
+        if opt.software == 'orca':
+            orca(opt.job,opt.method,opt.nproc,geom,opt.charge,opt.mult,opt.scalefreq,opt.temp,opt.pressure,opt.nroots,opt.tda,opt.solvent,opt.constraints,opt.qmatoms,opt.totalcharge,opt.totalmult,opt.qm2method,opt.qm2basis,opt.activeatoms,opt.hessfile,opt.dispersion,opt.aim,opt.produk,opt.transitionstate,opt.irciter,opt.printlevel, opt.inithess,opt.grid, opt.finalgrid,opt.iter,opt.solvtype,opt.cpcmsurface,opt.draco,opt.draco_charges,opt.solvator,opt.nsolv,opt.solventfile,opt.solvprint,opt.randomsolv,opt.fixsolute,opt.use_eeq,opt.droplet,opt.droplet_radius,opt.guest,opt.guestcharge,opt.docklevel,opt.nrepeatguest,opt.cumulativeguest,opt.fixhost,opt.evpes,opt.nopt,opt.no_opt,opt.goat_iter,opt.goat_opt_iter,opt.skip_initopt,opt.randomseed,opt.readensemble,opt.autowall,opt.mintemplist,opt.nworkers,opt.maxitermult,opt.keepworker,opt.worker_randstart,opt.uphill_atoms,opt.gfn_uphill,opt.align,opt.en_diff,opt.max_en,opt.max_entropy,opt.conf_temp,opt.min_delta_S,opt.conf_degen,opt.free_heteroatoms,opt.free_nonh_atoms,opt.free_fragments,opt.freeze_bonds,opt.freeze_angles,opt.freeze_cistrans,opt.freeze_amides,opt.maxcoordnum,opt.max_topo_diff)
 
-### NWChem
-if opt.software == 'nwchem':
-    nwchem(opt.job,opt.method,opt.nproc,geom,opt.charge,opt.mult,opt.scalefreq,opt.restart,opt.conv_thr,opt.iter)
+        ### NWChem
+        if opt.software == 'nwchem':
+            nwchem(opt.job,opt.method,opt.nproc,geom,opt.charge,opt.mult,opt.scalefreq,opt.restart,opt.conv_thr,opt.iter)
 
-### DCDFTBMD
-if opt.software == 'dcdftb':
-    dcdftb(opt.job,opt.method,geom,opt.charge,opt.mult,opt.dispersion,opt.parapath,opt.temp,opt.pressure,opt.ensembel,opt.thermostat,opt.deltat,opt.nstep,opt.mdprint,opt.a1,opt.a2,opt.a3,opt.b1,opt.b2,opt.b3,opt.c1,opt.c2,opt.c3,opt.restart,opt.traject,opt.velocity,opt.dftbinp,opt.soft,opt.softtype,opt.softrange,opt.softcenter,opt.metarest,opt.metafreq,opt.metaheight,opt.cvtype,opt.metawidth,opt.pow1,opt.pow2,opt.rcut,opt.fesstart,opt.fesend,opt.fesbin,opt.ag1,opt.ag2,opt.ag3,opt.ag4,opt.solvent,opt.nroots,opt.targetstate,opt.multtrans,opt.ocsstr,opt.writetrans,opt.longrange,opt.bufrad,opt.delta,opt.opttype,opt.freqtype,opt.econv, opt.dconv)
+        ### DCDFTBMD
+        if opt.software == 'dcdftb':
+            dcdftb(opt.job,opt.method,geom,opt.charge,opt.mult,opt.dispersion,opt.parapath,opt.temp,opt.pressure,opt.ensemble,opt.thermostat,opt.deltat,opt.nstep,opt.mdprint,opt.a1,opt.a2,opt.a3,opt.b1,opt.b2,opt.b3,opt.c1,opt.c2,opt.c3,opt.restart,opt.traject,opt.velocity,opt.dftbinp,opt.soft,opt.softtype,opt.softrange,opt.softcenter,opt.metarest,opt.metafreq,opt.metaheight,opt.cvtype,opt.metawidth,opt.pow1,opt.pow2,opt.rcut,opt.fesstart,opt.fesend,opt.fesbin,opt.ag1,opt.ag2,opt.ag3,opt.ag4,opt.solvent,opt.nroots,opt.targetstate,opt.multtrans,opt.ocsstr,opt.writetrans,opt.longrange,opt.bufrad,opt.delta,opt.opttype,opt.freqtype,opt.econv, opt.dconv)
 
-if opt.software == 'dock':
-    if opt.job == 'readpdb':
-        readpdb(opt.input)
-    if opt.job == 'splitpdb':
-        splitpdb(opt.input,opt.ligname)
-    if opt.job == 'addH':
-        addH(opt.input)
-    if opt.job == 'addcharge':
-        addcharge(opt.input,opt.chargetype)
-    if opt.job == 'sphgen':
-        sphgen(opt.input)
-    if opt.queue == 'true':
-        with open('run_sphgen.sh','w') as fout:
-            print("""#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --time=168:0:0
-export OMP_NUM_THREADS={}
-cd $PWD
-$DOCK_DIR/sphgen
-$DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.dockrange),file=fout)
-        os.system("sbatch run_sphgen.sh")
-    else:
-        with open('run_sphgen.sh','w') as fout:
-            print("""#!/bin/bash
-export OMP_NUM_THREADS={}
-cd $PWD
-$DOCK_DIR/sphgen
-$DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.dockrange),file=fout)
-        os.system("chmod +x run_sphgen.sh")
-        os.system("./run_sphgen.sh")
-    if opt.job == 'showsphere':
-        showsphere()
-    if opt.job == 'gridgen':
-        gridgen(opt.input)
-        if opt.queue == "true":
-            with open('run_grid.sh','w') as fout:
+        if opt.software == 'dock':
+            if opt.job == 'readpdb':
+                readpdb(opt.input)
+            if opt.job == 'splitpdb':
+                splitpdb(opt.input,opt.ligname)
+            if opt.job == 'addH':
+                addH(opt.input)
+            if opt.job == 'addcharge':
+                addcharge(opt.input,opt.chargetype)
+            if opt.job == 'sphgen':
+                sphgen(opt.input)
+            if opt.queue == 'true':
+                with open('run_sphgen.sh','w') as fout:
+                    print("""#!/bin/bash
+        #SBATCH --nodes=1
+        #SBATCH --ntasks=1
+        #SBATCH --cpus-per-task=1
+        #SBATCH --time=168:0:0
+        export OMP_NUM_THREADS={}
+        cd $PWD
+        $DOCK_DIR/sphgen
+        $DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.dockrange),file=fout)
+                os.system("sbatch run_sphgen.sh")
+            else:
+                with open('run_sphgen.sh','w') as fout:
+                    print("""#!/bin/bash
+        export OMP_NUM_THREADS={}
+        cd $PWD
+        $DOCK_DIR/sphgen
+        $DOCK_DIR/sphere_selector protein.sph {} {}""".format(opt.nproc,opt.ligand,opt.dockrange),file=fout)
+                os.system("chmod +x run_sphgen.sh")
+                os.system("./run_sphgen.sh")
+            if opt.job == 'showsphere':
+                showsphere()
+            if opt.job == 'gridgen':
+                gridgen(opt.input)
+                if opt.queue == "true":
+                    with open('run_grid.sh','w') as fout:
+                        print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/grid -i grid.in""".format(opt.nproc),file=fout)
+                    os.system("sbatch run_grid.sh")
+                else:
+                    with open('run_grid.sh','w') as fout:
+                        print("""#!/bin/bash
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/grid -i grid.in""".format(opt.nproc),file=fout)
+                    os.system("chmod +x run_grid.sh")
+                    os.system("./run_grid.sh")
+            
+            if opt.job == 'rigiddock':
+                rigiddock(opt.ligand,opt.calcrmsd)
+                if opt.queue == "true":
+                    with open('run_rigiddock.sh','w') as fout:
+                        print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/dock6 -i rigid.in -o rigid.out""".format(opt.nproc),file=fout)
+                    os.system("sbatch run_rigiddock.sh")
+                else:
+                    with open('run_rigiddock.sh','w') as fout:
+                        print("""#!/bin/bash
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/dock6 -i rigid.in -o rigid.out""".format(opt.nproc),file=fout)
+                    os.system("chmod +x run_rigiddock.sh")
+                    os.system("./run_rigiddock.sh")
+            if opt.job == 'flexdock':
+                flexdock(opt.ligand,opt.calcrmsd)
+                if opt.queue == "true":
+                    with open('run_flexdock.sh','w') as fout:
+                        print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/dock6 -i flex.in -o flex.out""".format(opt.nproc),file=fout)
+                    os.system("sbatch run_flexdock.sh")
+                else:
+                    with open('run_flexdock.sh','w') as fout:
+                        print("""#!/bin/bash
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DOCK_DIR/dock6 -i flex.in -o flex.out""".format(opt.nproc),file=fout)
+                    os.system("chmod +x run_flexdock.sh")
+                    os.system("./run_flexdock.sh")
+            if opt.job == 'translig':
+                translig(opt.ligand)
+
+        if opt.job=='sdf2xyz' and opt.software == 'dock':
+            sdf2xyz(opt.ligand)
+
+        if opt.job == 'multiflexdock' and opt.software == 'dock':
+            multiflexdock(opt.nligands,opt.chargetype)
+
+        if opt.job == 'multiopt' and opt.software == 'dock':
+            multiopt(opt.nligands)
+        if opt.job == 'checkopt' and opt.software == 'dock':
+            checkopt(opt.nligands)
+
+        if opt.software == 'dftb':
+            if '.xyz' in opt.input or '.gen' in opt.input:
+                geom = opt.input
+            elif 'POSCAR' in opt.input or '.poscar' in opt.input:
+                poscar2gen(opt.input)
+                geom = 'in.gen'
+            elif 'vasp' in opt.input:
+                vasp2gen(opt.input)
+                geom = 'in.gen'
+
+            dftb(geom,opt.job,opt.activeatoms,opt.method,opt.parapath,opt.dispersion,opt.kpts,opt.hcorr)
+            if opt.queue == "true":
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            cp cmmd.in dftb_in.hsd
+            $DFTB_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
+                os.system('sbatch run.sh')
+            else:
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            cp cmmd.in dftb_in.hsd
+            $DFTB_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
+                os.system("chmod +x run.sh")
+                os.system('./run.sh')
+
+
+        if opt.software == 'qe':
+            qe(opt.input,opt.job,opt.mode,opt.pseudo,opt.outdir,opt.bravais,opt.unit,opt.ecutwfc,opt.ecutrho,opt.mixing_beta,opt.conv_thr,opt.dftfunc,opt.extpseudo,opt.kpts,opt.optalgo,opt.cellpress,opt.press_conv_thr,opt.nband,opt.occ)
+
+        # RUNNING SCRIPT
+        if opt.software == 'orca':
+            if opt.queue=="true":
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task={}
+            #SBATCH --time=168:0:0
+            export LD_LIBRARY_PATH=/home/adit/opt/openmpi411/lib:$LD_LIBRARY_PATH
+            export PATH=/home/adit/opt/openmpi411/bin:$PATH
+            export OMP_NUM_THREADS=1
+            cd $PWD
+            $ORCA_COMMAND cmmd.in > cmmd.out --oversubscribe""".format(opt.nproc),file=fout)
+                os.system('sbatch run.sh')
+            else:
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            cd $PWD
+            $ORCA_COMMAND cmmd.in > cmmd.out --oversubscribe""",file=fout)
+                os.system("chmod +x run.sh")
+                os.system('./run.sh')
+        if opt.software == 'nwchem':
+            if opt.queue=="true":
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task={}
+            #SBATCH --time=168:0:0
+            export LD_LIBRARY_PATH=/home/adit/opt/openmpi411/lib:$LD_LIBRARY_PATH
+            export PATH=/home/adit/opt/openmpi411/bin:$PATH
+            export OMP_NUM_THREADS=1
+            cd $PWD
+            $NWCHEM_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
+                os.system('sbatch run.sh')
+            else:
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            cd $PWD
+            $NWCHEM_COMMAND cmmd.in > cmmd.out""",file=fout)
+                os.system("chmod +x run.sh")
+                os.system('./run.sh')
+        if opt.software == 'qe':
+            with open('run.sh','w') as fout:
                 print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/grid -i grid.in""".format(opt.nproc),file=fout)
-            os.system("sbatch run_grid.sh")
-        else:
-            with open('run_grid.sh','w') as fout:
-                print("""#!/bin/bash
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/grid -i grid.in""".format(opt.nproc),file=fout)
-            os.system("chmod +x run_grid.sh")
-            os.system("./run_grid.sh")
-    
-    if opt.job == 'rigiddock':
-        rigiddock(opt.ligand,opt.calcrmsd)
-        if opt.queue == "true":
-            with open('run_rigiddock.sh','w') as fout:
-                print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/dock6 -i rigid.in -o rigid.out""".format(opt.nproc),file=fout)
-            os.system("sbatch run_rigiddock.sh")
-        else:
-            with open('run_rigiddock.sh','w') as fout:
-                print("""#!/bin/bash
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/dock6 -i rigid.in -o rigid.out""".format(opt.nproc),file=fout)
-            os.system("chmod +x run_rigiddock.sh")
-            os.system("./run_rigiddock.sh")
-    if opt.job == 'flexdock':
-        flexdock(opt.ligand,opt.calcrmsd)
-        if opt.queue == "true":
-            with open('run_flexdock.sh','w') as fout:
-                print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/dock6 -i flex.in -o flex.out""".format(opt.nproc),file=fout)
-            os.system("sbatch run_flexdock.sh")
-        else:
-            with open('run_flexdock.sh','w') as fout:
-                print("""#!/bin/bash
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DOCK_DIR/dock6 -i flex.in -o flex.out""".format(opt.nproc),file=fout)
-            os.system("chmod +x run_flexdock.sh")
-            os.system("./run_flexdock.sh")
-    if opt.job == 'translig':
-        translig(opt.ligand)
+        #SBATCH --nodes=1
+        #SBATCH --ntasks=1
+        #SBATCH --cpus-per-task={}
+        #SBATCH --time=168:0:0
+        export OMP_NUM_THREADS=1
+        cd $PWD
+        mpirun -np {} $QE_COMMAND < cmmd.in > cmmd.out""".format(opt.nproc,opt.nproc),file=fout)
+            os.system('sbatch run.sh')
 
-if opt.job=='sdf2xyz' and opt.software == 'dock':
-    sdf2xyz(opt.ligand)
+        if opt.software == 'dcdftb':
+            if opt.queue == 'true':
+                os.system("cp cmmd.in dftb.inp")
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+            #SBATCH --nodes=1
+            #SBATCH --ntasks=1
+            #SBATCH --cpus-per-task=1
+            #SBATCH --time=168:0:0
+            export OMP_NUM_THREADS={}
+            cd $PWD
+            $DCDFTB_COMMAND
+            mv dftb.out cmmd.out
+            mv traject traject.xyz""".format(opt.nproc),file=fout)
+                os.system('sbatch run.sh')
+            else:
+                os.system("cp cmmd.in dftb.inp")
+                with open('run.sh','w') as fout:
+                    print("""#!/bin/bash
+        cd $PWD
+        $DCDFTB_COMMAND
+        mv dftb.out cmmd.out
+        if [ -f traject.xyz ]; then
+        mv traject traject.xyz
+        fi""",file=fout)
+                os.system("chmod +x run.sh")
+                os.system('./run.sh')
 
-if opt.job == 'multiflexdock' and opt.software == 'dock':
-    multiflexdock(opt.nligands,opt.chargetype)
-
-if opt.job == 'multiopt' and opt.software == 'dock':
-    multiopt(opt.nligands)
-if opt.job == 'checkopt' and opt.software == 'dock':
-    checkopt(opt.nligands)
-
-if opt.software == 'dftb':
-    if '.xyz' in opt.input or '.gen' in opt.input:
-        geom = opt.input
-    elif 'POSCAR' in opt.input or '.poscar' in opt.input:
-        poscar2gen(opt.input)
-        geom = 'in.gen'
-    elif 'vasp' in opt.input:
-        vasp2gen(opt.input)
-        geom = 'in.gen'
-
-    dftb(geom,opt.job,opt.activeatoms,opt.method,opt.parapath,opt.dispersion,opt.kpts,opt.hcorr)
-    if opt.queue == "true":
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    cp cmmd.in dftb_in.hsd
-    $DFTB_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
-        os.system('sbatch run.sh')
-    else:
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    cp cmmd.in dftb_in.hsd
-    $DFTB_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
-        os.system("chmod +x run.sh")
-        os.system('./run.sh')
+        if opt.software == 'gromacs':
+        	if opt.queue == 'true':
+        		with open('run.sh','w') as fout:
+        			print("""#!/bin/bash
+        #SBATCH --nodes=1
+        #SBATCH --ntasks=1
+        #SBATCH --cpus-per-task=1
+        #SBATCH --time=168:0:0
+        export OMP_NUM_THREADS=1
+        cd $PWD
+        $GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {} -rc {} -t {}""".format(opt.solute,opt.solvent_molecule,opt.solute_charge,opt.solute_percent,opt.solvent_percent,opt.box_padding,opt.cation,opt.generate_dftbinp,opt.max_solvent,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol,opt.temp),file=fout)
+        		os.system('sbatch run.sh')
+        	else:
+        		with open('run.sh','w') as fout:
+        			print("""#!/bin/bash
+        export OMP_NUM_THREADS=1
+        cd $PWD
+        $GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {} -rc {} -t {}""".format(opt.solute,opt.solvent_molecule,opt.solute_charge,opt.solute_percent,opt.solvent_percent,opt.box_padding,opt.cation,opt.generate_dftbinp,opt.max_solvent,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol,opt.temp),file=fout)
+        		os.system('chmod +x run.sh')
+        		os.system('./run.sh')		
 
 
-if opt.software == 'qe':
-    qe(opt.input,opt.job,opt.mode,opt.pseudo,opt.outdir,opt.bravais,opt.unit,opt.ecutwfc,opt.ecutrho,opt.mixing_beta,opt.conv_thr,opt.dftfunc,opt.extpseudo,opt.kpts,opt.optalgo,opt.cellpress,opt.press_conv_thr,opt.nband,opt.occ)
+        if opt.job == 'proprep' and opt.software == 'gmx':
+            proprep(opt.protein)
+        if opt.job == 'ligprep' and opt.software == 'gmx':
+            ligprep(opt.ligand,opt.charge)
 
-# RUNNING SCRIPT
-if opt.software == 'orca':
-    if opt.queue=="true":
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task={}
-    #SBATCH --time=168:0:0
-    export LD_LIBRARY_PATH=/home/adit/opt/openmpi411/lib:$LD_LIBRARY_PATH
-    export PATH=/home/adit/opt/openmpi411/bin:$PATH
-    export OMP_NUM_THREADS=1
-    cd $PWD
-    $ORCA_COMMAND cmmd.in > cmmd.out --oversubscribe""".format(opt.nproc),file=fout)
-        os.system('sbatch run.sh')
-    else:
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    cd $PWD
-    $ORCA_COMMAND cmmd.in > cmmd.out --oversubscribe""",file=fout)
-        os.system("chmod +x run.sh")
-        os.system('./run.sh')
-if opt.software == 'nwchem':
-    if opt.queue=="true":
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task={}
-    #SBATCH --time=168:0:0
-    export LD_LIBRARY_PATH=/home/adit/opt/openmpi411/lib:$LD_LIBRARY_PATH
-    export PATH=/home/adit/opt/openmpi411/bin:$PATH
-    export OMP_NUM_THREADS=1
-    cd $PWD
-    $NWCHEM_COMMAND cmmd.in > cmmd.out""".format(opt.nproc),file=fout)
-        os.system('sbatch run.sh')
-    else:
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    cd $PWD
-    $NWCHEM_COMMAND cmmd.in > cmmd.out""",file=fout)
-        os.system("chmod +x run.sh")
-        os.system('./run.sh')
-if opt.software == 'qe':
-    with open('run.sh','w') as fout:
-        print("""#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task={}
-#SBATCH --time=168:0:0
-export OMP_NUM_THREADS=1
-cd $PWD
-mpirun -np {} $QE_COMMAND < cmmd.in > cmmd.out""".format(opt.nproc,opt.nproc),file=fout)
-    os.system('sbatch run.sh')
-
-if opt.software == 'dcdftb':
-    if opt.queue == 'true':
-        os.system("cp cmmd.in dftb.inp")
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-    #SBATCH --nodes=1
-    #SBATCH --ntasks=1
-    #SBATCH --cpus-per-task=1
-    #SBATCH --time=168:0:0
-    export OMP_NUM_THREADS={}
-    cd $PWD
-    $DCDFTB_COMMAND
-    mv dftb.out cmmd.out
-    mv traject traject.xyz""".format(opt.nproc),file=fout)
-        os.system('sbatch run.sh')
-    else:
-        os.system("cp cmmd.in dftb.inp")
-        with open('run.sh','w') as fout:
-            print("""#!/bin/bash
-cd $PWD
-$DCDFTB_COMMAND
-mv dftb.out cmmd.out
-if [ -f traject.xyz ]; then
-mv traject traject.xyz
-fi""",file=fout)
-        os.system("chmod +x run.sh")
-        os.system('./run.sh')
-
-if opt.software == 'gromacs':
-	if opt.queue == 'true':
-		with open('run.sh','w') as fout:
-			print("""#!/bin/bash
-#SBATCH --nodes=1
-#SBATCH --ntasks=1
-#SBATCH --cpus-per-task=1
-#SBATCH --time=168:0:0
-export OMP_NUM_THREADS=1
-cd $PWD
-$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {} -rc {} -t {}""".format(opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol,opt.temp),file=fout)
-		os.system('sbatch run.sh')
-	else:
-		with open('run.sh','w') as fout:
-			print("""#!/bin/bash
-export OMP_NUM_THREADS=1
-cd $PWD
-$GROMACS_COMMAND -mt {} -mp {} -ct {} -pt {} -pp {} -l {} -cat {} -gen {} -Nump {} -prod {} -nprod {} -nequil {} -dt {} -ctype  {} -nnpt {} -comp {} -np {} -rc {} -t {}""".format(opt.terlarut,opt.pelarut,opt.c_terlarut,opt.persen_terlarut,opt.persen_pelarut,opt.lapang,opt.cation,opt.generate_dftbinp,opt.NumPelarut,opt.production,opt.nprod,opt.nequil,opt.deltat,opt.charge_type,opt.nnpt,opt.compress,opt.nproc,opt.rcol,opt.temp),file=fout)
-		os.system('chmod +x run.sh')
-		os.system('./run.sh')		
+        # Standalone XTB program
+        if opt.software == 'xtb':
+            xtb(opt.job,geom,opt.nproc,opt.produk,opt.temp,opt.nrun,opt.npoint,opt.anopt,opt.kpush,opt.kpull,opt.ppull,opt.alp,opt.distance,opt.angle,opt.dihedral,opt.scanmode,opt.iter,opt.scan,opt.solvent,opt.charge,opt.mult,opt.method,opt.fixedatoms,opt.fixedelements,opt.queue)
 
 
-if opt.job == 'proprep' and opt.software == 'gmx':
-    proprep(opt.protein)
-if opt.job == 'ligprep' and opt.software == 'gmx':
-    ligprep(opt.ligand,opt.charge)
+def main(argv=None):
+    return CMMDEApplication().run(argv)
 
-# Program XTB Standalone
-if opt.software == 'xtb':
-    xtb(opt.job,geom,opt.nproc,opt.produk,opt.temp,opt.nrun,opt.npoint,opt.anopt,opt.kpush,opt.kpull,opt.ppull,opt.alp,opt.distance,opt.angle,opt.dihedral,opt.scanmode,opt.iter,opt.scan,opt.solvent,opt.charge,opt.mult,opt.method,opt.fixedatoms,opt.fixedelements,opt.queue)
+
+if __name__ == '__main__':
+    main()

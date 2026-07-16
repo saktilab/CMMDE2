@@ -1,0 +1,166 @@
+\documentclass[11pt,oneside]{article}
+
+\usepackage[a4paper,margin=1in,headheight=24pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{titling}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins}
+\usepackage{listings}
+\usepackage{microtype}
+\usepackage{tocloft}
+\usepackage{needspace}
+
+\definecolor{cmmdeNavy}{HTML}{16324F}
+\definecolor{cmmdeBlue}{HTML}{1F6FEB}
+\definecolor{cmmdeCyan}{HTML}{0E7490}
+\definecolor{cmmdeGreen}{HTML}{2E7D32}
+\definecolor{cmmdeAmber}{HTML}{B45309}
+\definecolor{cmmdeRed}{HTML}{B91C1C}
+\definecolor{cmmdeInk}{HTML}{1F2937}
+\definecolor{cmmdeMuted}{HTML}{64748B}
+\definecolor{cmmdePaper}{HTML}{F8FAFC}
+\definecolor{cmmdeCodeBg}{HTML}{F1F5F9}
+\definecolor{cmmdeRule}{HTML}{CBD5E1}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cmmdeBlue,
+  urlcolor=cmmdeCyan,
+  citecolor=cmmdeGreen,
+  pdfauthor={$author$},
+  pdftitle={$title$}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\sffamily\small\textcolor{cmmdeMuted}{CMMDE Manual}}
+\rhead{\sffamily\small\textcolor{cmmdeMuted}{$author$}}
+\cfoot{\sffamily\small\textcolor{cmmdeMuted}{\thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cmmdeRule}\leaders\hrule height \headrulewidth\hfill}}
+
+\titleformat{\section}
+  {\Needspace{6\baselineskip}\sffamily\Large\bfseries\color{cmmdeNavy}}
+  {\thesection}{0.8em}{}
+  [\vspace{0.15em}{\color{cmmdeBlue}\titlerule[1.1pt]}]
+\titleformat{\subsection}
+  {\Needspace{4\baselineskip}\sffamily\large\bfseries\color{cmmdeCyan}}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\Needspace{3\baselineskip}\sffamily\normalsize\bfseries\color{cmmdeAmber}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{2.0em}{0.9em}
+\titlespacing*{\subsection}{0pt}{1.35em}{0.55em}
+\titlespacing*{\subsubsection}{0pt}{1.0em}{0.35em}
+
+\setlist[itemize]{leftmargin=1.4em,itemsep=0.18em,topsep=0.35em}
+\setlist[enumerate]{leftmargin=1.6em,itemsep=0.18em,topsep=0.35em}
+\renewcommand{\labelitemi}{\textcolor{cmmdeBlue}{\small\textbullet}}
+\renewcommand{\labelitemii}{\textcolor{cmmdeCyan}{\small\textbullet}}
+
+\lstdefinestyle{cmmdecode}{
+  backgroundcolor=\color{cmmdeCodeBg},
+  basicstyle=\ttfamily\small\color{cmmdeInk},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.35pt,
+  rulecolor=\color{cmmdeRule},
+  xleftmargin=0.35em,
+  xrightmargin=0.35em,
+  aboveskip=0.75em,
+  belowskip=0.75em,
+  showstringspaces=false,
+  keywordstyle=\color{cmmdeBlue}\bfseries,
+  commentstyle=\color{cmmdeMuted},
+  stringstyle=\color{cmmdeGreen}
+}
+\lstset{style=cmmdecode}
+
+\newtcolorbox{manualnote}{
+  enhanced,
+  colback=cmmdePaper,
+  colframe=cmmdeBlue,
+  boxrule=0.8pt,
+  arc=2mm,
+  left=8pt,
+  right=8pt,
+  top=7pt,
+  bottom=7pt
+}
+
+\newcommand{\manualsubtitle}{Computational Molecular and Material Design Environment}
+\newcommand{\manualtagline}{Workflow reference for preparation, calculation, and post-processing}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.58em}
+\renewcommand{\contentsname}{Contents}
+\renewcommand{\cftsecfont}{\sffamily\color{cmmdeNavy}}
+\renewcommand{\cftsubsecfont}{\sffamily\color{cmmdeInk}}
+\renewcommand{\cftsecpagefont}{\sffamily\color{cmmdeNavy}}
+\renewcommand{\cftsubsecpagefont}{\sffamily\color{cmmdeInk}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\passthrough}[1]{#1}
+\providecommand{\pandocbounded}[1]{#1}
+
+\begin{document}
+
+\begin{titlepage}
+\pagecolor{cmmdeNavy}
+\color{white}
+\centering
+\vspace*{1.8cm}
+{\sffamily\bfseries\fontsize{38}{44}\selectfont $title$\par}
+\vspace{0.6cm}
+{\sffamily\Large \manualsubtitle\par}
+\vspace{0.25cm}
+{\sffamily\large\textcolor{cmmdeRule}{\manualtagline}\par}
+\vfill
+\begin{tcolorbox}[
+  colback=white,
+  colframe=cmmdeBlue,
+  width=0.78\textwidth,
+  arc=3mm,
+  boxrule=1pt,
+  left=14pt,
+  right=14pt,
+  top=12pt,
+  bottom=12pt
+]
+\color{cmmdeInk}
+{\sffamily\large\textbf{Author}}\par
+\vspace{0.2cm}
+{\sffamily\LARGE $author$}\par
+\vspace{0.45cm}
+{\sffamily\small Version generated from the CMMDE repository documentation.}
+\end{tcolorbox}
+\vfill
+{\sffamily\large $date$\par}
+\vspace*{1cm}
+\end{titlepage}
+\nopagecolor
+\color{cmmdeInk}
+
+\begin{manualnote}
+\textbf{Scope.} This manual documents the command-line tools, selected library functionality, GUI workflows, generated files, and practical operating notes found in the CMMDE repository.
+\end{manualnote}
+
+\tableofcontents
+\newpage
+
+$body$
+
+\end{document}
